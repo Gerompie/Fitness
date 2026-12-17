@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c0f">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Padel Fit">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Padel Fit</title>
+<style>
+/* ===================== Basis ===================== */
+:root {
+  --bg: #0a0c0f;
+  --card: #14181e;
+  --card2: #1b2028;
+  --sunk: #0e1115;
+  --line: #2a313b;
+  --text: #f3f5f7;
+  --muted: #9aa4b2;
+  --accent: #d4ff3a;
+  --accent-ink: #0a0c0f;
+  --warn: #ff9f1c;
+  --danger: #ff5a5f;
+  --work: #12a150;
+  --rest: #0d2263;
+  --prep: #3b4656;
+  --footer-h: 78px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  overscroll-behavior-y: none; overflow-x: hidden;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+input, select { font: inherit; color: var(--text); }
+h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
+.wrap {
+  max-width: 560px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 10px) 12px calc(var(--footer-h) + 110px + env(safe-area-inset-bottom));
+}
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+.stack > * + * { margin-top: 10px; }
+
+/* ===================== Topbar ===================== */
+.topbar { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.topbar h1 { font-size: 22px; flex: 1; min-width: 0; }
+.icon-btn {
+  min-width: 48px; height: 48px; padding: 0 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card); font-size: 18px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.progress { height: 6px; background: var(--card2); border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
+.progress > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+
+/* ===================== Kaarten & badges ===================== */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin: 12px 0; }
+.card h2 { font-size: 20px; }
+.card h3 { font-size: 17px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+  font-weight: 800; font-size: 13px; letter-spacing: .02em; white-space: nowrap;
+  background: var(--card2); border: 1px solid var(--line);
+}
+.badge.normal { background: #1a2610; border-color: #59781a; color: var(--accent); }
+.badge.base   { background: #0f2638; border-color: #2b6a95; color: #a9dbff; }
+.badge.deload { background: #261d47; border-color: #6d5bd0; color: #dcd5ff; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
+.tag.opt { color: #ffd59a; border-color: #6b4a14; background: #2a1d08; }
+
+.week-card .big { font-size: 40px; font-weight: 900; letter-spacing: -.02em; line-height: 1.05; }
+.banner-warn {
+  background: #2b1a05; border: 1px solid #8a5410; color: #ffc77a; border-radius: 16px;
+  padding: 12px 14px; margin: 12px 0; font-size: 15px;
+}
+.banner-warn b { color: var(--warn); }
+.banner-info { background: #10233f; border: 1px solid #2c5aa0; color: #cfe0ff; border-radius: 16px; padding: 12px 14px; margin: 12px 0; }
+
+/* ===================== Knoppen ===================== */
+.btn {
+  min-height: 56px; width: 100%; border-radius: 16px; border: 1px solid var(--line);
+  background: var(--card2); font-weight: 700; font-size: 17px; padding: 0 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
+}
+.btn.sm { min-height: 48px; font-size: 15px; border-radius: 14px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.warnbtn { background: #2b1a05; color: #ffc77a; border-color: #8a5410; }
+.btn.danger { background: transparent; color: var(--danger); border-color: #5a2427; }
+.btn.ghost { background: transparent; }
+.btn-row { display: flex; gap: 10px; }
+.btn-row > * { flex: 1; }
+.list-btn {
+  width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: space-between;
+  border-radius: 16px; border: 1px solid var(--line); background: var(--card); padding: 0 16px;
+  font-weight: 700; font-size: 17px; margin-top: 10px;
+}
+.list-btn span:last-child { color: var(--muted); font-size: 22px; }
+
+.footer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-width: 560px; margin: 0 auto;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(10,12,15,0), var(--bg) 22%);
+  display: flex; gap: 10px;
+}
+.footer .btn { min-height: 58px; }
+.footer .btn.back { flex: 0 0 34%; }
+
+/* ===================== Oefeningen & sets ===================== */
+.ex-head { display: flex; align-items: flex-start; gap: 8px; }
+.ex-head h2 { flex: 1; min-width: 0; }
+.ex-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.prev { margin-top: 10px; font-size: 15px; color: #dfe5ec; background: var(--sunk); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.prev b { color: var(--muted); font-weight: 600; }
+.sug { margin-top: 8px; font-size: 15px; font-weight: 650; color: var(--accent); }
+.sug.base { color: #a9dbff; }
+.sug.deload { color: #dcd5ff; }
+.note { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.variants { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card2); font-weight: 650; font-size: 15px;
+}
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip.small { min-height: 40px; padding: 0 12px; font-size: 13px; }
+
+.set { border: 1px solid var(--line); border-radius: 16px; padding: 10px; margin-top: 10px; background: var(--sunk); }
+.set-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-height: 40px; }
+.set-no { font-weight: 800; }
+.set-target { color: var(--muted); font-size: 14px; flex: 1; }
+.set-body { display: flex; gap: 10px; align-items: stretch; }
+.fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.field { display: flex; align-items: center; gap: 6px; }
+.field-label { width: 46px; flex: 0 0 46px; text-align: right; font-size: 13px; color: var(--muted); line-height: 1.1; }
+.stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg); }
+.st-btn { width: 48px; height: 48px; border: 0; background: var(--card2); font-size: 26px; font-weight: 500; line-height: 1; }
+.st-btn:active { background: #2b3340; }
+.st-val {
+  width: 64px; height: 48px; border: 0; background: transparent; text-align: center;
+  font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; border-radius: 0;
+}
+.st-val::placeholder { color: #5d6672; font-weight: 600; font-size: 16px; }
+.band-select {
+  height: 48px; min-width: 160px; border-radius: 14px; border: 1px solid var(--line); background: var(--card2);
+  padding: 0 12px; font-size: 17px; font-weight: 700;
+}
+.check {
+  width: 64px; flex: 0 0 64px; min-height: 48px; border-radius: 14px; border: 2px solid var(--accent);
+  background: transparent; color: var(--accent); font-size: 28px; font-weight: 900;
+}
+.check.on { background: var(--accent); color: var(--accent-ink); }
+.set.done { background: #11180a; border-color: #3d5a12; }
+.done-row { display: flex; align-items: center; gap: 10px; }
+.done-row .summary { flex: 1; font-weight: 700; font-size: 16px; }
+.done-row .check { height: 48px; }
+.add-set { margin-top: 10px; }
+.superset-head { border-left: 4px solid var(--accent); padding-left: 10px; margin: 8px 0 4px; }
+
+/* Warming-up / cooling-down */
+.checklist { list-style: none; margin: 10px 0 0; padding: 0; }
+.checklist li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 17px; display: flex; gap: 10px; }
+.checklist li::before { content: "•"; color: var(--accent); font-weight: 900; }
+.checklist li:last-child { border-bottom: 0; }
+
+/* ===================== Rusttimer ===================== */
+#restbar {
+  position: fixed; left: 12px; right: 12px; z-index: 45; max-width: 536px; margin: 0 auto;
+  bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 4px);
+  background: #10233f; border: 1px solid #2c5aa0; border-radius: 18px; padding: 10px;
+  display: flex; align-items: center; gap: 8px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+#restbar[hidden] { display: none; }
+#restbar .rt { flex: 1; min-width: 0; }
+#restbar .rt-time { font-size: 32px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+#restbar .rt-label { font-size: 12px; color: #a9c4ef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#restbar button { min-width: 56px; height: 52px; border-radius: 12px; border: 1px solid #2c5aa0; background: #17325a; font-weight: 800; font-size: 15px; }
+#rest-fill { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); }
+
+/* ===================== HIIT ===================== */
+#hiit-overlay {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  background: var(--prep); transition: background-color .25s;
+}
+#hiit-overlay[hidden] { display: none; }
+#hiit-overlay.work { background: var(--work); }
+#hiit-overlay.rest { background: var(--rest); }
+#hiit-overlay.prep { background: var(--prep); }
+#hiit-overlay.paused { filter: saturate(.4) brightness(.8); }
+.h-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.h-phase { font-size: 40px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; text-align: center; margin-top: 7vh; }
+.h-time { font-size: min(40vw, 200px); font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; line-height: 1; margin-top: 2vh; }
+.h-round { text-align: center; font-size: 30px; font-weight: 800; margin-top: 2vh; }
+.h-next { text-align: center; font-size: 16px; opacity: .85; margin-top: 6px; }
+.h-controls { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.h-controls .btn { background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.25); color: #fff; min-height: 64px; }
+.h-controls .btn.main { grid-column: 1 / -1; background: rgba(255,255,255,.92); color: #0a0c0f; font-size: 20px; }
+
+/* ===================== Flits / modal / toast / update ===================== */
+#flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 90; background: var(--accent); }
+#flash.on { animation: flash 1.3s ease-out; }
+@keyframes flash { 0% { opacity: 0 } 8% { opacity: .9 } 30% { opacity: .1 } 48% { opacity: .85 } 100% { opacity: 0 } }
+
+#modal-root:empty { display: none; }
+.modal-back { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.7); display: flex; align-items: flex-end; justify-content: center; }
+.modal {
+  width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 22px 22px 0 0; padding: 18px 14px calc(14px + env(safe-area-inset-bottom));
+}
+.modal h2 { font-size: 20px; margin-bottom: 6px; }
+.modal p { margin: 6px 0 12px; color: #d6dce4; }
+.modal .btns { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.modal input[type="datetime-local"] {
+  width: 100%; height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--sunk); padding: 0 12px; font-size: 17px;
+}
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 10px); z-index: 95;
+  background: #f3f5f7; color: #0a0c0f; font-weight: 700; padding: 10px 16px; border-radius: 14px; max-width: 90vw;
+  box-shadow: 0 8px 30px rgba(0,0,0,.4); transition: opacity .25s; opacity: 0; pointer-events: none;
+}
+#toast.show { opacity: 1; }
+#update-banner {
+  position: fixed; left: 12px; right: 12px; max-width: 536px; margin: 0 auto; z-index: 70;
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  background: var(--card2); border: 1px solid var(--line); border-radius: 16px; padding: 8px 8px 8px 14px;
+  display: flex; align-items: center; gap: 10px; font-size: 15px; box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+#update-banner[hidden] { display: none; }
+#update-banner .btn { width: auto; min-height: 48px; }
+
+/* Historie */
+details.log { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-top: 10px; }
+details.log summary { list-style: none; padding: 14px; min-height: 56px; cursor: pointer; }
+details.log summary::-webkit-details-marker { display: none; }
+details.log .log-body { padding: 0 14px 14px; }
+.log-ex { padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.log-ex b { display: block; }
+.padel-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.padel-item:first-child { border-top: 0; }
+hr.sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="restbar" hidden>
+  <div class="rt">
+    <div class="rt-time" id="rest-time">0:00</div>
+    <div class="rt-label" id="rest-label">Rust</div>
+  </div>
+  <button data-action="restAdj" data-d="-15" aria-label="15 seconden minder">−15 s</button>
+  <button data-action="restAdj" data-d="15" aria-label="15 seconden meer">+15 s</button>
+  <button data-action="restSkip">Skip</button>
+  <i id="rest-fill"></i>
+</div>
+
+<div id="hiit-overlay" hidden></div>
+<div id="flash"></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="update-banner" hidden>
+  <span class="grow">Nieuwe versie beschikbaar</span>
+  <button class="btn primary sm" id="update-btn">Herlaad</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1. CONSTANTEN & SCHEMA
+   ===================================================================== */
+const APP_VERSION = '1.0.0';
+const STORAGE_KEY = 'padelFit.data';
+const ACTIVE_KEY = 'activeWorkout';
+const HOUR = 3600e3;
+const DAY = 24 * HOUR;
+const RESUME_MAX_AGE = 12 * HOUR;
+const PADEL_WINDOW = 48 * HOUR;
+const DELOAD_WEEKS = [4, 8, 12];
+const PROGRESSION_TYPES = ['weighted', 'cable', 'bodyweight_or_weighted'];
+const BAND_COLORS = ['Geel', 'Rood', 'Groen', 'Blauw', 'Zwart', 'Paars', 'Grijs'];
+const HIIT_PREP_SEC = 10;
+
+const WORKOUT_TEMPLATE = {
+  warmup: {
+    title: 'Warming-up', duration: '8–10 min',
+    items: [
+      '3–4 min roeien, fietsen of joggen',
+      'Armcirkels',
+      'Romprotaties',
+      'Heup- en enkelcirkels',
+      'Lateral lunges',
+      'Band external rotations',
+      '5 pogo-sprongen'
+    ],
+    note: 'Mobiliteit dynamisch — geen statisch rekken vooraf.'
+  },
+  blocks: [
+    { exercises: [{ id: 'box_jump', name: 'Box jump', type: 'plyo', sets: 3, minReps: 4, maxReps: 4, rest: 90, unit: 'cm', note: 'Explosief omhoog, stap naar beneden.' }] },
+    { exercises: [{ id: 'skater_hop', name: 'Laterale skater hop', type: 'plyo', sets: 3, minReps: 4, maxReps: 4, unilateral: true, rest: 90, note: 'Per been, stabiele landing.' }] },
+    { exercises: [{ id: 'deadlift', name: 'Deadlift', type: 'weighted', sets: 3, minReps: 6, maxReps: 8, rest: 120, increment: 5, unit: 'kg',
+      variants: [
+        { id: 'trap_bar_deadlift', name: 'Trap bar deadlift', default: true },
+        { id: 'barbell_deadlift', name: 'Barbell deadlift' },
+        { id: 'kettlebell_deadlift', name: 'Kettlebell deadlift', increment: 4 }
+      ] }] },
+    { exercises: [{ id: 'bulgarian_split_squat', name: 'Bulgarian split squat', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, unilateral: true, rest: 90, increment: 2, unit: 'kg/hand' }] },
+    { exercises: [{ id: 'lateral_lunge', name: 'Laterale lunge', type: 'weighted', sets: 2, minReps: 8, maxReps: 10, unilateral: true, rest: 75, increment: 2, unit: 'kg/hand' }] },
+    { exercises: [{ id: 'rotation', name: 'Rotatie', sets: 3, minReps: 10, maxReps: 10, unilateral: true, rest: 60,
+      variants: [
+        { id: 'cable_rotation', name: 'Cable rotation', default: true, type: 'cable', increment: 1, unit: 'plaatje' },
+        { id: 'medball_rotational_throw', name: 'Medball rotational throw', type: 'weighted', increment: 1, unit: 'kg' }
+      ] }] },
+    { superset: 'A', rest: 60, exercises: [
+      { id: 'db_push_press', label: 'A1', name: 'DB push press', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, increment: 2, unit: 'kg/hand' },
+      { id: 'db_row', label: 'A2', name: 'DB row', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, increment: 2, unit: 'kg/hand' }
+    ] },
+    { superset: 'B', rest: 45, exercises: [
+      { id: 'band_ext_rotation', label: 'B1', name: 'Externe schouderrotatie (band)', type: 'band', sets: 2, minReps: 15, maxReps: 15, unilateral: true, unit: 'bandkleur' },
+      { id: 'single_leg_calf_raise', label: 'B2', name: 'Eenbenige kuithef', type: 'bodyweight_or_weighted', sets: 2, minReps: 15, maxReps: 15, unilateral: true, increment: 2, unit: 'kg' }
+    ] },
+    { exercises: [{ id: 'core_stability', name: 'Core-stabiliteit', type: 'bodyweight', sets: 2, minReps: 8, maxReps: 10, unilateral: true, rest: 45,
+      variants: [
+        { id: 'dead_bug', name: 'Dead bug', default: true },
+        { id: 'bird_dog', name: 'Bird dog' }
+      ] }] },
+    { exercises: [{ id: 'wrist_work', name: 'Polsextensies/-curls', type: 'weighted', sets: 2, minReps: 15, maxReps: 15, increment: 1, unit: 'kg', optional: true, note: 'Optioneel — tegen padel-elleboog.' }] }
+  ],
+  hiit: {
+    intro: 'Eerst 1 min rustig inrijden/-roeien.',
+    phases: [
+      { phase: 1, weeks: [1, 4], rounds: 8, maxRounds: 8, options: [{ work: 20, rest: 40 }, { work: 15, rest: 45 }], rpe: '7–8', rpeDefault: 7.5 },
+      { phase: 2, weeks: [5, 8], rounds: 8, maxRounds: 10, options: [{ work: 20, rest: 40 }], rpe: '8', rpeDefault: 8 },
+      { phase: 3, weeks: [9, 12], rounds: 8, maxRounds: 10, options: [{ work: 30, rest: 30 }], rpe: '8–9', rpeDefault: 8.5 }
+    ],
+    deload: { rounds: 6, rpe: '7', rpeDefault: 7 }
+  },
+  cooldown: {
+    title: 'Cooling-down', duration: '3–5 min',
+    items: ['3 min heel rustig uitfietsen/-roeien', 'Eventueel licht rekken (20–30 s per spiergroep)', 'Direct water drinken']
+  }
+};
+
+/* Afgeleide lookups */
+const EXERCISES = {};
+WORKOUT_TEMPLATE.blocks.forEach((block, bi) => block.exercises.forEach(ex => { EXERCISES[ex.id] = Object.assign({}, ex, { blockIndex: bi }); }));
+
+const STEPS = [
+  { t: 'warmup', title: 'Warming-up' },
+  ...WORKOUT_TEMPLATE.blocks.map((b, i) => ({ t: 'block', i, title: b.superset ? `Superset ${b.superset}` : b.exercises[0].name })),
+  { t: 'hiit', title: 'HIIT-finisher' },
+  { t: 'cooldown', title: 'Cooling-down' },
+  { t: 'finish', title: 'Afronden' }
+];
+
+/* =====================================================================
+   2. HULPFUNCTIES
+   ===================================================================== */
+const $ = (sel) => document.querySelector(sel);
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const pad = (n) => String(n).padStart(2, '0');
+const round2 = (n) => Math.round(n * 100) / 100;
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const numOr = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+function fmtNum(n) { if (n == null || n === '' || !isFinite(n)) return '—'; return String(round2(Number(n))).replace('.', ','); }
+function parseNum(v) { if (v == null) return null; const s = String(v).trim().replace(',', '.'); if (s === '') return null; const n = parseFloat(s); return isFinite(n) ? n : null; }
+function localDateStr(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function parseLocalDate(s) { const [y, m, d] = String(s || '').split('-').map(Number); return new Date(y || 1970, (m || 1) - 1, d || 1).getTime(); }
+function fmtClock(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; }
+function fmtDate(iso) { try { return new Date(iso).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return String(iso); } }
+function fmtDateTime(iso) { try { return new Date(iso).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(iso); } }
+function toLocalInputValue(d) { return `${localDateStr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function uid(prefix) { return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`; }
+function safeParse(raw, fallback) { if (raw == null) return fallback; try { return JSON.parse(raw); } catch (e) { return fallback; } }
+function unitLabel(cfg, n) { if (cfg.unit === 'plaatje') return n === 1 ? 'plaatje' : 'plaatjes'; return cfg.unit || ''; }
+
+/* =====================================================================
+   3. OPSLAG (localStorage, één key voor permanente data)
+   ===================================================================== */
+function defaultVariants() {
+  const out = {};
+  Object.values(EXERCISES).forEach(ex => { if (ex.variants) out[ex.id] = (ex.variants.find(v => v.default) || ex.variants[0]).id; });
+  return out;
+}
+function defaultState() {
+  return {
+    meta: { schemaVersion: 1, cycleNumber: 1, cycleStartDate: localDateStr(new Date()), manualWeekOffset: 0, preferredVariants: defaultVariants() },
+    padelEvents: [],
+    logs: []
+  };
+}
+function normalizeState(s) {
+  const d = defaultState();
+  if (!s || typeof s !== 'object') return d;
+  const meta = Object.assign({}, d.meta, s.meta && typeof s.meta === 'object' ? s.meta : {});
+  meta.preferredVariants = Object.assign({}, d.meta.preferredVariants, (s.meta && s.meta.preferredVariants) || {});
+  meta.cycleNumber = numOr(Number(meta.cycleNumber), 1);
+  meta.manualWeekOffset = numOr(Number(meta.manualWeekOffset), 0);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(meta.cycleStartDate))) meta.cycleStartDate = d.meta.cycleStartDate;
+  return {
+    meta,
+    padelEvents: Array.isArray(s.padelEvents) ? s.padelEvents.filter(e => e && e.timestamp && !isNaN(new Date(e.timestamp))) : [],
+    logs: Array.isArray(s.logs) ? s.logs.filter(l => l && typeof l === 'object' && l.exercises && typeof l.exercises === 'object') : []
+  };
+}
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { /* privémodus */ }
+  const parsed = safeParse(raw, null);
+  if (raw && parsed === null) {
+    // Corrupte data niet weggooien maar apart bewaren
+    try { localStorage.setItem(STORAGE_KEY + '.corrupt.' + Date.now(), raw); } catch (e) {}
+  }
+  return normalizeState(parsed);
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { toast('Opslaan mislukt (opslag vol?) — maak een export.'); }
+}
+function loadActive() {
+  let raw = null;
+  try { raw = localStorage.getItem(ACTIVE_KEY); } catch (e) {}
+  const a = safeParse(raw, null);
+  return a && typeof a === 'object' && a.startedAt && a.ex ? a : null;
+}
+function saveActive() {
+  if (!active) return;
+  active.updatedAt = Date.now();
+  try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(active)); } catch (e) { toast('Auto-save mislukt'); }
+}
+function clearActive() {
+  active = null;
+  try { localStorage.removeItem(ACTIVE_KEY); } catch (e) {}
+}
+
+let state = loadState();
+let active = loadActive();
+let view = 'home';
+saveState();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+/* =====================================================================
+   4. WEEKLOGICA
+   ===================================================================== */
+function rawWeek(meta, now = Date.now()) {
+  const n = new Date(now);
+  const today = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+  const days = Math.round((today - parseLocalDate(meta.cycleStartDate)) / DAY);
+  return Math.floor(days / 7) + 1 + (meta.manualWeekOffset || 0);
+}
+function currentWeek() { return clamp(rawWeek(state.meta), 1, 12); }
+function isDeloadWeek(w) { return DELOAD_WEEKS.includes(w); }
+function targetRir(w) { return isDeloadWeek(w) ? '3–4' : (w === 1 ? '3' : '2'); }
+function rirDefault(w) { return isDeloadWeek(w) ? 3 : (w === 1 ? 3 : 2); }
+function weekBadge(w) {
+  if (isDeloadWeek(w)) return `<span class="badge deload">wk ${w} · DELOAD · RIR 3–4</span>`;
+  if (w === 1) return `<span class="badge base">wk 1 · baseline · RIR 3</span>`;
+  return `<span class="badge normal">wk ${w} · normaal · RIR 2</span>`;
+}
+function shiftWeek(delta) {
+  const cur = currentWeek();
+  const target = clamp(cur + delta, 1, 12);
+  state.meta.manualWeekOffset += target - rawWeek(state.meta);
+  saveState();
+}
+function startNewCycle() {
+  state.meta.cycleNumber = (state.meta.cycleNumber || 1) + 1;
+  state.meta.cycleStartDate = localDateStr(new Date());
+  state.meta.manualWeekOffset = 0;
+  saveState();
+}
+
+/* =====================================================================
+   5. PROGRESSIE (pure functies)
+   ===================================================================== */
+function findLastNormal(targetId, logs) {
+  let best = null;
+  for (const log of logs || []) {
+    if (!log || log.isDeload === true) continue;
+    const entry = log.exercises && log.exercises[targetId];
+    if (!entry || !Array.isArray(entry.sets) || !entry.sets.length) continue;
+    if (!best || new Date(log.date) > new Date(best.log.date)) best = { log, entry };
+  }
+  return best;
+}
+
+/**
+ * getSuggestion(targetId, config, logs, currentWeek, isDeload)
+ * Retourneert null (baseline) of { mode, sets, loads, targetReps, prevSets, lastWeek, rirTarget }.
+ * mode: 'deload' | 'increase' | 'reps' | 'repeat'
+ */
+function getSuggestion(targetId, config, logs, currentWeek, isDeload) {
+  const last = findLastNormal(targetId, logs);
+  if (!last) return null;
+  const prevSets = last.entry.sets.map(s => Object.assign({}, s));
+  const normalSets = config.sets;
+  const minR = config.minReps, maxR = config.maxReps;
+  const repsOf = (s) => config.unilateral
+    ? Math.min(numOr(s.repsL, 0), numOr(s.repsR, 0))
+    : numOr(s.reps, 0);
+  const progressive = PROGRESSION_TYPES.includes(config.type);
+  const loadsKnown = prevSets.map(s => s.load).filter(v => typeof v === 'number' && isFinite(v));
+  const maxLoad = loadsKnown.length ? Math.max(...loadsKnown) : null;
+  const pick = (i) => prevSets[Math.min(i, prevSets.length - 1)];
+  const fill = (n, v) => Array.from({ length: n }, () => v);
+  const base = { targetId, prevSets, lastWeek: last.log.weekNumber, lastDate: last.log.date, rirTarget: isDeload ? '3–4' : targetRir(currentWeek) };
+
+  // Gewichtsoefening zonder ooit ingevuld gewicht → nog steeds baseline
+  if (progressive && config.type !== 'bodyweight_or_weighted' && maxLoad == null) return null;
+
+  if (isDeload) {
+    const n = Math.max(1, normalSets - 1);
+    return Object.assign(base, {
+      mode: 'deload', sets: n,
+      loads: progressive ? fill(n, maxLoad) : null,
+      targetReps: progressive ? fill(n, minR) : Array.from({ length: n }, (_, i) => repsOf(pick(i)) || maxR)
+    });
+  }
+
+  if (!progressive) {
+    return Object.assign(base, {
+      mode: 'repeat', sets: normalSets, loads: null,
+      targetReps: Array.from({ length: normalSets }, (_, i) => repsOf(pick(i)) || maxR)
+    });
+  }
+
+  const allAtMax = prevSets.length >= normalSets && prevSets.every(s => repsOf(s) >= maxR);
+  if (allAtMax) {
+    const newLoad = round2(numOr(maxLoad, 0) + numOr(config.increment, 0));
+    return Object.assign(base, { mode: 'increase', sets: normalSets, loads: fill(normalSets, newLoad), targetReps: fill(normalSets, minR) });
+  }
+
+  const loads = [], targetReps = [];
+  for (let i = 0; i < normalSets; i++) {
+    const p = pick(i);
+    loads.push(typeof p.load === 'number' ? p.load : (config.type === 'bodyweight_or_weighted' ? null : maxLoad));
+    const r = repsOf(p);
+    targetReps.push(r >= maxR ? maxR : clamp(r + 1, minR, maxR));
+  }
+  return Object.assign(base, { mode: 'reps', sets: normalSets, loads, targetReps });
+}
+
+/* Config per oefening/variant */
+function locate(targetId) {
+  for (let bi = 0; bi < WORKOUT_TEMPLATE.blocks.length; bi++) {
+    const block = WORKOUT_TEMPLATE.blocks[bi];
+    for (const ex of block.exercises) {
+      if (ex.id === targetId) return { block, ex, variant: null };
+      const v = ex.variants && ex.variants.find(x => x.id === targetId);
+      if (v) return { block, ex, variant: v };
+    }
+  }
+  return null;
+}
+function getConfig(exerciseId, variantId) {
+  const ex = EXERCISES[exerciseId];
+  const v = ex.variants ? (ex.variants.find(x => x.id === variantId) || ex.variants.find(x => x.default) || ex.variants[0]) : null;
+  const cfg = Object.assign({}, ex, { exerciseId: ex.id, targetId: v ? v.id : ex.id, variantName: v ? v.name : null });
+  if (v) ['type', 'increment', 'unit'].forEach(k => { if (v[k] !== undefined) cfg[k] = v[k]; });
+  return cfg;
+}
+function configForTarget(targetId) {
+  const loc = locate(targetId);
+  if (!loc) return null;
+  return getConfig(loc.ex.id, loc.variant ? loc.variant.id : null);
+}
+function nameForTarget(targetId) {
+  const loc = locate(targetId);
+  if (!loc) return targetId;
+  return loc.variant ? loc.variant.name : loc.ex.name;
+}
+function selectedVariant(exerciseId) {
+  const ex = EXERCISES[exerciseId];
+  if (!ex.variants) return null;
+  const pref = (active && active.variants && active.variants[exerciseId]) || state.meta.preferredVariants[exerciseId];
+  return ex.variants.some(v => v.id === pref) ? pref : defaultVariants()[exerciseId];
+}
+
+/* Formattering */
+function loadLabel(cfg, s) {
+  switch (cfg.type) {
+    case 'plyo': return s.heightCm != null ? `${fmtNum(s.heightCm)} cm` : '';
+    case 'band': return s.band || '';
+    case 'bodyweight': return '';
+    case 'bodyweight_or_weighted': return (s.load == null || s.load === 0) ? 'BW' : `+${fmtNum(s.load)} ${cfg.unit}`;
+    default: return s.load == null ? '' : `${fmtNum(s.load)} ${unitLabel(cfg, s.load)}`;
+  }
+}
+function repsLabel(cfg, s) {
+  const r = cfg.unilateral ? `${s.repsL == null ? '–' : s.repsL}/${s.repsR == null ? '–' : s.repsR}` : `${s.reps == null ? '–' : s.reps}`;
+  return s.rir != null ? `${r} @RIR${s.rir}` : r;
+}
+function fmtSets(cfg, sets) {
+  if (!sets || !sets.length) return '';
+  const labels = sets.map(s => loadLabel(cfg, s));
+  const reps = sets.map(s => repsLabel(cfg, s));
+  const same = labels.every(l => l === labels[0]);
+  let out = same
+    ? (labels[0] ? `${labels[0]} × ` : '× ') + reps.join(', ')
+    : sets.map((s, i) => (labels[i] ? `${labels[i]} × ` : '') + reps[i]).join(', ');
+  if (sets.some(s => s.qualityOk === false)) out += ' · kwaliteit ✗';
+  return out;
+}
+function suggestionHtml(cfg, sug) {
+  const progressive = PROGRESSION_TYPES.includes(cfg.type);
+  if (!sug) {
+    if (cfg.type === 'bodyweight_or_weighted') return `<div class="sug base">Baseline: voer je startgewicht in (leeg = lichaamsgewicht)</div>`;
+    if (progressive) return `<div class="sug base">Baseline: voer je startgewicht in</div>`;
+    return `<div class="sug base">Eerste keer: noteer je baseline${cfg.type === 'band' ? ' (kies bandkleur)' : ''}</div>`;
+  }
+  const loadTxt = progressive && sug.loads ? loadLabel(cfg, { load: sug.loads[0] }) : '';
+  switch (sug.mode) {
+    case 'deload': return `<div class="sug deload">Deload: ${sug.sets} ${sug.sets === 1 ? 'set' : 'sets'}${loadTxt ? ' · ' + esc(loadTxt) : ''} · ${sug.targetReps[0]} reps · RIR 3–4</div>`;
+    case 'increase': return `<div class="sug">↑ Verhogen: ${esc(loadTxt)} · terug naar ${cfg.minReps} reps</div>`;
+    case 'reps': return `<div class="sug">Zelfde gewicht${loadTxt ? ' ' + esc(loadTxt) : ''} · doel ${sug.targetReps.join(', ')} reps</div>`;
+    default: return `<div class="sug">Herhaal: doel ${sug.targetReps.join(', ')} reps · let op kwaliteit</div>`;
+  }
+}
+
+/* =====================================================================
+   6. ACTIEVE WORKOUT (state + auto-save)
+   ===================================================================== */
+function buildSets(cfg, sug, isDeload) {
+  const progressive = PROGRESSION_TYPES.includes(cfg.type);
+  const n = sug ? sug.sets : (isDeload ? Math.max(1, cfg.sets - 1) : cfg.sets);
+  const prev = sug ? sug.prevSets : [];
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const p = prev.length ? prev[Math.min(i, prev.length - 1)] : {};
+    const reps = sug ? sug.targetReps[i] : (progressive ? cfg.minReps : cfg.maxReps);
+    const s = { done: false, touched: false, rir: null, rirOn: false };
+    if (progressive) s.load = sug && sug.loads ? sug.loads[i] : null;
+    if (cfg.type === 'plyo' && cfg.unit === 'cm') s.heightCm = p.heightCm != null ? p.heightCm : null;
+    if (cfg.type === 'band') s.band = p.band || null;
+    if (cfg.unilateral) { s.repsL = reps; s.repsR = reps; } else { s.reps = reps; }
+    if (cfg.type === 'plyo' || cfg.type === 'bodyweight') s.qualityOk = true;
+    out.push(s);
+  }
+  return out;
+}
+function ensureEntry(cfg) {
+  if (!active.ex[cfg.targetId]) {
+    const sug = getSuggestion(cfg.targetId, cfg, state.logs, active.weekNumber, active.isDeload);
+    active.ex[cfg.targetId] = { sets: buildSets(cfg, sug, active.isDeload) };
+    saveActive();
+  }
+  return active.ex[cfg.targetId];
+}
+function hiitPhaseFor(week) {
+  return WORKOUT_TEMPLATE.hiit.phases.find(p => week >= p.weeks[0] && week <= p.weeks[1]) || WORKOUT_TEMPLATE.hiit.phases[0];
+}
+function ensureHiitCfg() {
+  if (!active.hiitCfg) {
+    const ph = hiitPhaseFor(active.weekNumber);
+    const dl = active.isDeload ? WORKOUT_TEMPLATE.hiit.deload : null;
+    active.hiitCfg = {
+      modality: 'airbike', optionIndex: 0,
+      work: ph.options[0].work, rest: ph.options[0].rest,
+      rounds: dl ? dl.rounds : ph.rounds,
+      rpe: dl ? dl.rpeDefault : ph.rpeDefault
+    };
+    saveActive();
+  }
+  return active.hiitCfg;
+}
+function startWorkout() {
+  initAudio();
+  const w = currentWeek();
+  active = {
+    id: uid('log'), startedAt: Date.now(), updatedAt: Date.now(),
+    weekNumber: w, isDeload: isDeloadWeek(w), cycleNumber: state.meta.cycleNumber,
+    stepIndex: 0, variants: Object.assign({}, state.meta.preferredVariants),
+    ex: {}, rest: null, hiitCfg: null, hiitRun: null, hiit: null
+  };
+  saveActive();
+  go('workout');
+  requestWakeLock();
+}
+function cleanSet(s) {
+  const o = {};
+  ['load', 'heightCm', 'band', 'reps', 'repsL', 'repsR', 'qualityOk'].forEach(k => { if (k in s) o[k] = s[k]; });
+  o.rir = s.rirOn ? s.rir : null;
+  return o;
+}
+function buildLog(a, endTime) {
+  const exercises = {};
+  const dv = defaultVariants();
+  Object.keys(a.ex || {}).forEach(tid => {
+    const loc = locate(tid);
+    if (!loc) return;
+    if (loc.ex.variants && ((a.variants && a.variants[loc.ex.id]) || dv[loc.ex.id]) !== tid) return; // alleen gekozen variant
+    const sets = (a.ex[tid].sets || []).filter(s => s.done).map(cleanSet);
+    if (sets.length) exercises[tid] = { sets };
+  });
+  const log = {
+    id: a.id || uid('log'),
+    date: new Date(a.startedAt).toISOString(),
+    weekNumber: a.weekNumber,
+    isDeload: !!a.isDeload,
+    cycleNumber: a.cycleNumber,
+    durationMinutes: Math.max(1, Math.round((endTime - a.startedAt) / 60000)),
+    exercises
+  };
+  if (a.hiit && a.hiit.completedRounds > 0) {
+    log.hiit = { modality: a.hiit.modality, rounds: a.hiit.completedRounds, workSec: a.hiit.workSec, restSec: a.hiit.restSec, rpe: a.hiit.rpe };
+  }
+  return log;
+}
+function logIsEmpty(log) { return !Object.keys(log.exercises).length && !log.hiit; }
+function commitActive(endTime) {
+  const log = buildLog(active, endTime);
+  if (!logIsEmpty(log)) {
+    state.logs.push(log);
+    saveState();
+  }
+  clearActive();
+  releaseWakeLock();
+  return log;
+}
+
+/* =====================================================================
+   7. AUDIO, FLITS, WAKE LOCK
+   ===================================================================== */
+let audioCtx = null;
+function setAudioSession() { try { if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; } catch (e) {} }
+setAudioSession();
+function initAudio() {
+  setAudioSession();
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    // Stille buffer → ontgrendelt audio op iOS
+    const buf = audioCtx.createBuffer(1, 1, 22050);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
+  } catch (e) {}
+}
+function beep(freq = 880, dur = 0.15, delay = 0, vol = 0.3) {
+  if (!audioCtx) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.setValueAtTime(vol, t + Math.max(0.02, dur - 0.03));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+const sounds = {
+  count: () => beep(880, 0.12),
+  work: () => beep(1320, 0.45, 0, 0.35),
+  rest: () => { beep(660, 0.2); beep(520, 0.3, 0.22); },
+  restDone: () => { beep(1046, 0.16); beep(1046, 0.16, 0.24); },
+  done: () => { beep(784, 0.15); beep(988, 0.15, 0.18); beep(1318, 0.35, 0.36); }
+};
+function flash(color) {
+  const el = $('#flash');
+  el.style.background = color || 'var(--accent)';
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  try { navigator.vibrate && navigator.vibrate([180, 90, 180]); } catch (e) {}
+}
+
+let wakeLock = null;
+async function requestWakeLock() {
+  if (!('wakeLock' in navigator) || document.hidden) return;
+  if (!active || view !== 'workout') return;
+  try {
+    if (wakeLock && !wakeLock.released) return;
+    wakeLock = await navigator.wakeLock.request('screen');
+  } catch (e) { /* bijv. energiebesparing */ }
+}
+function releaseWakeLock() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+
+/* =====================================================================
+   8. TIMERS (altijd endTime-gebaseerd, herberekend per tick + visibilitychange)
+   ===================================================================== */
+function startRest(sec, label) {
+  active.rest = { endTime: Date.now() + sec * 1000, duration: sec * 1000, label };
+  saveActive();
+  tick();
+}
+function onRestFinished() {
+  active.rest = null;
+  saveActive();
+  sounds.restDone();
+  flash('var(--accent)');
+  toast('Rust voorbij — volgende set!');
+}
+
+function hiitTimeline(run) {
+  const segs = [{ phase: 'prep', round: 1, dur: HIIT_PREP_SEC * 1000 }];
+  for (let r = 1; r <= run.rounds; r++) {
+    segs.push({ phase: 'work', round: r, dur: run.work * 1000 });
+    if (r < run.rounds) segs.push({ phase: 'rest', round: r, dur: run.rest * 1000 });
+  }
+  return segs;
+}
+function hiitState(run, now) {
+  let t = (run.pausedAt || now) - run.startedAt - run.pausedTotal;
+  const segs = hiitTimeline(run);
+  for (let i = 0; i < segs.length; i++) {
+    if (t < segs[i].dur) return Object.assign({}, segs[i], { index: i, remaining: segs[i].dur - t });
+    t -= segs[i].dur;
+  }
+  return { phase: 'done', round: run.rounds, index: segs.length, remaining: 0 };
+}
+let lastHiitIndex = null;
+let lastCountKey = null;
+
+function startHiit() {
+  initAudio();
+  const c = ensureHiitCfg();
+  active.hiitRun = { startedAt: Date.now(), pausedAt: null, pausedTotal: 0, rounds: c.rounds, work: c.work, rest: c.rest };
+  active.hiit = null;
+  lastHiitIndex = 0; lastCountKey = null;
+  saveActive();
+  requestWakeLock();
+  renderHiitOverlay();
+  tick();
+}
+function finishHiit(completedRounds) {
+  const c = ensureHiitCfg();
+  active.hiit = { modality: c.modality, completedRounds, plannedRounds: active.hiitRun ? active.hiitRun.rounds : c.rounds, workSec: c.work, restSec: c.rest, rpe: c.rpe };
+  active.hiitRun = null;
+  saveActive();
+  $('#hiit-overlay').hidden = true;
+  render();
+}
+function onHiitPhaseChange(st) {
+  if (st.phase === 'work') { sounds.work(); flash('#1fd16a'); }
+  else if (st.phase === 'rest') { sounds.rest(); flash('#3d6bff'); }
+  else if (st.phase === 'done') { sounds.done(); flash('var(--accent)'); }
+}
+
+function tick() {
+  const now = Date.now();
+  // Rusttimer
+  const bar = $('#restbar');
+  if (active && active.rest && view === 'workout') {
+    const rem = active.rest.endTime - now;
+    if (rem <= 0) {
+      onRestFinished();
+      bar.hidden = true;
+    } else {
+      bar.hidden = false;
+      $('#rest-time').textContent = fmtClock(rem);
+      $('#rest-label').textContent = 'Rust · ' + (active.rest.label || '');
+      $('#rest-fill').style.width = (100 * (1 - rem / active.rest.duration)).toFixed(1) + '%';
+    }
+  } else if (bar) {
+    bar.hidden = true;
+  }
+  // HIIT
+  if (active && active.hiitRun) {
+    const run = active.hiitRun;
+    const st = hiitState(run, now);
+    if (st.phase === 'done') {
+      if (lastHiitIndex !== null) onHiitPhaseChange(st);
+      lastHiitIndex = null;
+      finishHiit(run.rounds);
+      return;
+    }
+    if (lastHiitIndex === null) lastHiitIndex = st.index; // na herladen: geen dubbele piep
+    else if (st.index !== lastHiitIndex) { lastHiitIndex = st.index; onHiitPhaseChange(st); }
+    if ((st.phase === 'prep' || st.phase === 'rest') && st.remaining <= 3000 && !run.pausedAt) {
+      const sec = Math.ceil(st.remaining / 1000);
+      const key = st.index + ':' + sec;
+      if (key !== lastCountKey) { lastCountKey = key; sounds.count(); }
+    }
+    updateHiitOverlay(st);
+  }
+}
+setInterval(tick, 250);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  tick();                      // direct herberekenen
+  requestWakeLock();           // wake lock wordt door iOS vrijgegeven bij achtergrond
+  if (audioCtx && audioCtx.state !== 'running') { try { audioCtx.resume(); } catch (e) {} }
+  if (view === 'home') render(); // padelbanner / weekbadge actualiseren
+});
+window.addEventListener('pageshow', () => tick());
+document.addEventListener('pointerdown', () => { if (!audioCtx || audioCtx.state !== 'running') initAudio(); }, { passive: true });
+
+/* =====================================================================
+   9. UI-HELPERS: toast & modal
+   ===================================================================== */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+/** ask({title, text, body, buttons:[{label, value, kind}]}) → Promise<value> */
+function ask({ title, text, body, buttons, read }) {
+  return new Promise(resolve => {
+    const root = $('#modal-root');
+    root.innerHTML = `<div class="modal-back"><div class="modal" role="dialog" aria-modal="true">
+      <h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}${body || ''}
+      <div class="btns">${buttons.map((b, i) => `<button class="btn ${b.kind || ''}" data-mi="${i}">${esc(b.label)}</button>`).join('')}</div>
+    </div></div>`;
+    root.querySelectorAll('[data-mi]').forEach(btn => btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = buttons[Number(btn.dataset.mi)];
+      const extra = read ? read(root) : undefined;
+      root.innerHTML = '';
+      resolve(read ? { value: b.value, extra } : b.value);
+    }));
+  });
+}
+
+/* =====================================================================
+   10. RENDERING
+   ===================================================================== */
+const app = $('#app');
+function render(keepScroll = true) {
+  const y = window.scrollY;
+  const fn = VIEWS[view] || VIEWS.home;
+  app.innerHTML = fn();
+  if (keepScroll) window.scrollTo(0, y);
+  tick();
+}
+function go(v) {
+  view = v;
+  if (v !== 'workout') releaseWakeLock();
+  render(false);
+  window.scrollTo(0, 0);
+}
+
+function padelSoon() {
+  const now = Date.now();
+  return state.padelEvents
+    .filter(e => Math.abs(new Date(e.timestamp).getTime() - now) <= PADEL_WINDOW)
+    .sort((a, b) => Math.abs(new Date(a.timestamp) - now) - Math.abs(new Date(b.timestamp) - now));
+}
+function relTime(ts) {
+  const diff = new Date(ts).getTime() - Date.now();
+  const h = Math.round(Math.abs(diff) / HOUR);
+  const txt = h < 1 ? 'minder dan een uur' : h === 1 ? '1 uur' : `${h} uur`;
+  return diff >= 0 ? `over ${txt}` : `${txt} geleden`;
+}
+function activeAge() { return active ? Date.now() - active.startedAt : 0; }
+
+const VIEWS = {
+  home() {
+    const w = currentWeek();
+    const raw = rawWeek(state.meta);
+    const ph = hiitPhaseFor(w);
+    const hiitTxt = isDeloadWeek(w) ? `${WORKOUT_TEMPLATE.hiit.deload.rounds} × ${ph.options[0].work}/${ph.options[0].rest} s (deload)` : `${ph.rounds} × ${ph.options[0].work}/${ph.options[0].rest} s · RPE ${ph.rpe}`;
+    const soon = padelSoon();
+    const hasActive = !!active;
+    const old = hasActive && activeAge() > RESUME_MAX_AGE;
+    let main;
+    if (hasActive && !old) {
+      main = `<button class="btn primary" data-action="resume">▶ Hervat workout</button>`;
+    } else if (old) {
+      main = `<button class="btn warnbtn" data-action="oldSession">Oude sessie afhandelen</button>`;
+    } else {
+      main = `<button class="btn primary" data-action="start">Start workout</button>`;
+    }
+    return `<div class="wrap">
+      <div class="topbar"><h1>Padel Fit</h1><span class="muted small">cyclus ${state.meta.cycleNumber}</span></div>
+      <div class="card week-card">
+        ${weekBadge(w)}
+        <div class="big" style="margin-top:10px">Week ${w}<span class="muted" style="font-size:22px;font-weight:700"> / 12</span></div>
+        <div class="muted" style="margin-top:4px">HIIT fase ${ph.phase}: ${hiitTxt}</div>
+      </div>
+      ${raw > 12 ? `<div class="banner-info"><b>Cyclus voltooid.</b> Start een nieuwe 12-wekencyclus — je logs blijven bewaard.
+        <button class="btn sm primary" style="margin-top:10px" data-action="newCycle">Nieuwe 12-wekencyclus starten</button></div>` : ''}
+      ${soon.length ? `<div class="banner-warn" id="padel-banner"><b>⚠ Padel ${esc(relTime(soon[0].timestamp))}</b> (${esc(fmtDateTime(soon[0].timestamp))}).<br>
+        48-uursregel: luister naar je benen — houd plyo en HIIT eventueel wat lichter.</div>` : ''}
+      ${hasActive && !old ? `<div class="banner-info">Lopende workout van ${esc(fmtDateTime(new Date(active.startedAt).toISOString()))} — stap ${active.stepIndex + 1} / ${STEPS.length}.
+        <button class="btn sm ghost" style="margin-top:8px" data-action="discardActive">Sessie weggooien</button></div>` : ''}
+      ${old ? `<div class="banner-warn">Oude lopende sessie gevonden (van ${Math.round(activeAge() / HOUR)} uur geleden).</div>` : ''}
+      <button class="list-btn" data-action="padelAdd"><span>🎾 Padel gespeeld/gepland</span><span>+</span></button>
+      <button class="list-btn" data-action="nav" data-view="history"><span>Historie</span><span>›</span></button>
+      <button class="list-btn" data-action="nav" data-view="settings"><span>Instellingen & back-up</span><span>›</span></button>
+      <p class="muted small" style="text-align:center;margin-top:18px">${state.logs.length} ${state.logs.length === 1 ? 'sessie' : 'sessies'} gelogd · v${APP_VERSION}</p>
+    </div>
+    <div class="footer">${main}</div>`;
+  },
+
+  workout() {
+    if (!active) { view = 'home'; return VIEWS.home(); }
+    const idx = clamp(active.stepIndex, 0, STEPS.length - 1);
+    const step = STEPS[idx];
+    const pct = Math.round(100 * idx / (STEPS.length - 1));
+    let body = '';
+    if (step.t === 'warmup') body = renderListCard(WORKOUT_TEMPLATE.warmup);
+    else if (step.t === 'cooldown') body = renderListCard(WORKOUT_TEMPLATE.cooldown);
+    else if (step.t === 'block') body = renderBlock(WORKOUT_TEMPLATE.blocks[step.i]);
+    else if (step.t === 'hiit') body = renderHiitStep();
+    else if (step.t === 'finish') body = renderFinish();
+
+    const nextLabel = step.t === 'warmup' ? 'Warming-up klaar ›'
+      : step.t === 'cooldown' ? 'Klaar ›'
+      : step.t === 'finish' ? 'Opslaan ✓'
+      : 'Volgende ›';
+    const nextAction = step.t === 'finish' ? 'finish' : 'next';
+    return `<div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-action="nav" data-view="home" aria-label="Naar start">⌂</button>
+        <div class="grow">
+          <div class="row" style="justify-content:space-between"><span class="muted small">Stap ${idx + 1} / ${STEPS.length}</span>${weekBadge(active.weekNumber)}</div>
+          <div class="progress"><i style="width:${pct}%"></i></div>
+        </div>
+      </div>
+      ${body}
+    </div>
+    <div class="footer">
+      <button class="btn back" data-action="prev" ${idx === 0 ? 'disabled' : ''}>‹ Vorige</button>
+      <button class="btn primary" data-action="${nextAction}">${nextLabel}</button>
+    </div>`;
+  },
+
+  history() {
+    const logs = state.logs.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+    const items = logs.map(log => {
+      const exs = Object.keys(log.exercises || {}).map(tid => {
+        const cfg = configForTarget(tid) || { type: 'weighted', unit: '' };
+        const ex = locate(tid);
+        const parent = ex && ex.variant ? `<span class="muted small"> (${esc(ex.ex.name)})</span>` : '';
+        return `<div class="log-ex"><b>${esc(nameForTarget(tid))}${parent}</b>${esc(fmtSets(cfg, log.exercises[tid].sets))}</div>`;
+      }).join('');
+      const h = log.hiit ? `<div class="log-ex"><b>HIIT (${esc(log.hiit.modality === 'roeier' ? 'roeier' : 'airbike')})</b>${esc(log.hiit.rounds)} × ${esc(log.hiit.workSec)}/${esc(log.hiit.restSec)} s · RPE ${esc(fmtNum(log.hiit.rpe))}</div>` : '';
+      return `<details class="log"><summary>
+        <div class="row"><b class="grow">${esc(fmtDate(log.date))}</b>${log.isDeload ? '<span class="tag">deload</span>' : ''}</div>
+        <div class="muted small">wk ${esc(log.weekNumber)} · cyclus ${esc(log.cycleNumber || 1)} · ${esc(log.durationMinutes)} min${log.hiit ? ' · RPE ' + esc(fmtNum(log.hiit.rpe)) : ''}</div>
+      </summary><div class="log-body">${exs || '<div class="muted">Geen sets</div>'}${h}
+        <button class="btn sm danger" style="margin-top:10px" data-action="deleteLog" data-id="${esc(log.id)}">Sessie verwijderen</button>
+      </div></details>`;
+    }).join('');
+    return `<div class="wrap">
+      <div class="topbar"><button class="icon-btn" data-action="nav" data-view="home" aria-label="Terug">‹</button><h1>Historie</h1></div>
+      ${items || '<div class="card muted">Nog geen sessies gelogd.</div>'}
+    </div>`;
+  },
+
+  settings() {
+    const w = currentWeek();
+    const events = state.padelEvents.slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    return `<div class="wrap">
+      <div class="topbar"><button class="icon-btn" data-action="nav" data-view="home" aria-label="Terug">‹</button><h1>Instellingen</h1></div>
+
+      <div class="card stack">
+        <h3>Week & cyclus</h3>
+        <div>${weekBadge(w)}</div>
+        <div class="muted small">Cyclus ${state.meta.cycleNumber} · gestart op ${esc(fmtDate(parseLocalDate(state.meta.cycleStartDate)))} · correctie ${state.meta.manualWeekOffset >= 0 ? '+' : ''}${state.meta.manualWeekOffset} wk</div>
+        <div class="btn-row">
+          <button class="btn sm" data-action="weekMinus" ${w <= 1 ? 'disabled' : ''}>Week −1 (herhalen)</button>
+          <button class="btn sm" data-action="weekPlus" ${w >= 12 ? 'disabled' : ''}>Week +1 (overslaan)</button>
+        </div>
+        ${w >= 12 ? `<button class="btn sm primary" data-action="newCycle">Nieuwe 12-wekencyclus starten</button>` : ''}
+      </div>
+
+      <div class="card">
+        <h3>Padel-events</h3>
+        <div style="margin-top:8px">${events.length ? events.map(e => `<div class="padel-item"><span class="grow">${esc(fmtDateTime(e.timestamp))}<br><span class="muted small">${esc(relTime(e.timestamp))}</span></span>
+          <button class="chip small" data-action="padelDelete" data-id="${esc(e.id)}" aria-label="Verwijder">Verwijder</button></div>`).join('') : '<div class="muted">Geen events.</div>'}</div>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn sm" data-action="padelAdd">+ Toevoegen</button>
+          <button class="btn sm" data-action="padelCleanup">Ouder dan 7 d opruimen</button>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h3>Back-up</h3>
+        <p class="muted small" style="margin:0">Exporteer regelmatig: iOS kan websitedata wissen als de app lang niet gebruikt wordt.</p>
+        <button class="btn sm" data-action="export">Exporteer JSON</button>
+        <button class="btn sm" data-action="import">Importeer JSON</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+
+      <div class="card stack">
+        <h3>Reset</h3>
+        <button class="btn sm danger" data-action="reset">Alle data wissen…</button>
+      </div>
+      <p class="muted small" style="text-align:center">Padel Fit v${APP_VERSION}</p>
+    </div>`;
+  }
+};
+
+function renderListCard(c) {
+  return `<div class="card">
+    <div class="ex-head"><h2>${esc(c.title)}</h2><span class="tag">${esc(c.duration)}</span></div>
+    <ul class="checklist">${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+    ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
+  </div>`;
+}
+
+function renderBlock(block) {
+  if (block.superset) {
+    return `<div class="superset-head"><h2>Superset ${esc(block.superset)}</h2>
+      <div class="muted small">${block.exercises.map(e => e.label).join(' en ')} direct achter elkaar · daarna ${block.rest} s rust</div></div>
+      ${block.exercises.map(ex => renderExerciseCard(ex, block)).join('')}`;
+  }
+  return renderExerciseCard(block.exercises[0], block);
+}
+
+function setFields(cfg) {
+  const f = [];
+  if (PROGRESSION_TYPES.includes(cfg.type)) f.push({ key: 'load', label: cfg.unit === 'plaatje' ? 'plaatjes' : cfg.unit, step: cfg.increment || 1, placeholder: cfg.type === 'bodyweight_or_weighted' ? 'BW' : '—' });
+  if (cfg.type === 'plyo' && cfg.unit === 'cm') f.push({ key: 'heightCm', label: 'cm', step: 5, placeholder: '—' });
+  if (cfg.type === 'band') f.push({ key: 'band', kind: 'band', label: 'band' });
+  if (cfg.unilateral) { f.push({ key: 'repsL', label: 'reps L', step: 1 }); f.push({ key: 'repsR', label: 'reps R', step: 1 }); }
+  else f.push({ key: 'reps', label: 'reps', step: 1 });
+  return f;
+}
+function stepperHtml(tid, i, key, value, step, placeholder) {
+  return `<div class="stepper">
+    <button class="st-btn" data-action="step" data-t="${tid}" data-i="${i}" data-k="${key}" data-d="-1" aria-label="min">−</button>
+    <input class="st-val" inputmode="decimal" enterkeyhint="done" data-input="field" data-t="${tid}" data-i="${i}" data-k="${key}" value="${value == null ? '' : esc(fmtNum(value))}" placeholder="${esc(placeholder || '')}" aria-label="${esc(key)}">
+    <button class="st-btn" data-action="step" data-t="${tid}" data-i="${i}" data-k="${key}" data-d="1" aria-label="plus">+</button>
+  </div>`;
+}
+function renderSet(cfg, entry, i, rirDef) {
+  const s = entry.sets[i];
+  const tid = cfg.targetId;
+  if (s.done) {
+    return `<div class="set done" data-set="${tid}:${i}"><div class="done-row">
+      <span class="set-no">Set ${i + 1}</span><span class="summary">${esc(fmtSets(cfg, [s]))}</span>
+      <button class="check on" data-action="done" data-t="${tid}" data-i="${i}" aria-label="Set ${i + 1} ongedaan maken">✓</button>
+    </div></div>`;
+  }
+  const target = cfg.unilateral ? (s.repsL === s.repsR ? s.repsL : `${s.repsL}/${s.repsR}`) : s.reps;
+  const fields = setFields(cfg).map(f => {
+    if (f.kind === 'band') {
+      return `<div class="field"><span class="field-label">${esc(f.label)}</span><select class="band-select" data-input="field" data-t="${tid}" data-i="${i}" data-k="band">
+        <option value="" ${!s.band ? 'selected' : ''}>Kies kleur</option>
+        ${BAND_COLORS.concat(s.band && !BAND_COLORS.includes(s.band) ? [s.band] : []).map(c => `<option ${s.band === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+      </select></div>`;
+    }
+    return `<div class="field"><span class="field-label">${esc(f.label)}</span>${stepperHtml(tid, i, f.key, s[f.key], f.step, f.placeholder)}</div>`;
+  }).join('');
+  const rirRow = s.rirOn ? `<div class="field"><span class="field-label">RIR</span>${stepperHtml(tid, i, 'rir', s.rir, 1, '')}</div>` : '';
+  const quality = ('qualityOk' in s) ? `<button class="chip small ${s.qualityOk ? 'on' : ''}" data-action="quality" data-t="${tid}" data-i="${i}">Kwaliteit ${s.qualityOk ? 'OK ✓' : '✗'}</button>` : '';
+  return `<div class="set" data-set="${tid}:${i}">
+    <div class="set-top">
+      <span class="set-no">Set ${i + 1}</span><span class="set-target">doel ${esc(target)}</span>
+      ${quality}
+      <button class="chip small ${s.rirOn ? 'on' : ''}" data-action="rirToggle" data-t="${tid}" data-i="${i}" aria-label="RIR afwijking">RIR ${s.rirOn ? '✓' : '±'}</button>
+    </div>
+    <div class="set-body">
+      <div class="fields">${fields}${rirRow}</div>
+      <button class="check" data-action="done" data-t="${tid}" data-i="${i}" aria-label="Set ${i + 1} afvinken">✓</button>
+    </div>
+  </div>`;
+}
+function renderExerciseCard(ex, block) {
+  const vid = selectedVariant(ex.id);
+  const cfg = getConfig(ex.id, vid);
+  const entry = ensureEntry(cfg);
+  const sug = getSuggestion(cfg.targetId, cfg, state.logs, active.weekNumber, active.isDeload);
+  const last = findLastNormal(cfg.targetId, state.logs);
+  const rirTxt = active.isDeload ? '3–4' : targetRir(active.weekNumber);
+  const repsTxt = cfg.minReps === cfg.maxReps ? `${cfg.maxReps}` : `${cfg.minReps}–${cfg.maxReps}`;
+  const restTxt = block.superset ? (block.exercises[block.exercises.length - 1].id === ex.id ? `${block.rest} s rust na deze` : 'geen rust → direct door') : (ex.rest ? `${ex.rest} s rust` : 'rust naar gevoel');
+  const variants = ex.variants ? `<div class="variants">${ex.variants.map(v => `<button class="chip ${v.id === cfg.targetId ? 'on' : ''}" data-action="variant" data-ex="${ex.id}" data-v="${v.id}">${esc(v.name)}</button>`).join('')}</div>` : '';
+  const prev = last
+    ? `<div class="prev"><b>Vorige keer (wk ${esc(last.log.weekNumber)}):</b> ${esc(fmtSets(cfg, last.entry.sets))}</div>`
+    : `<div class="prev"><b>Vorige keer:</b> nog geen normale sessie${cfg.variantName ? ' met deze variant' : ''}</div>`;
+  return `<div class="card" data-ex="${ex.id}">
+    <div class="ex-head">
+      <h2>${ex.label ? `<span class="muted">${esc(ex.label)}</span> ` : ''}${esc(ex.name)}</h2>
+      ${ex.optional ? '<span class="tag opt">optioneel</span>' : ''}
+    </div>
+    ${variants}
+    <div class="ex-meta">
+      <span class="tag">${entry.sets.length} × ${repsTxt}${cfg.unilateral ? ' per kant' : ''}</span>
+      <span class="tag" style="color:var(--accent)">doel RIR ${rirTxt}</span>
+      <span class="tag">${esc(restTxt)}</span>
+    </div>
+    ${ex.note ? `<div class="note">${esc(ex.note)}</div>` : ''}
+    ${prev}
+    ${suggestionHtml(cfg, sug)}
+    ${entry.sets.map((_, i) => renderSet(cfg, entry, i, rirDefault(active.weekNumber))).join('')}
+    <div class="btn-row add-set">
+      <button class="btn sm ghost" data-action="addSet" data-t="${cfg.targetId}">+ Set</button>
+      <button class="btn sm ghost" data-action="removeSet" data-t="${cfg.targetId}" ${entry.sets.length <= 1 || entry.sets[entry.sets.length - 1].done ? 'disabled' : ''}>− Set</button>
+    </div>
+  </div>`;
+}
+
+function renderHiitStep() {
+  const c = ensureHiitCfg();
+  const ph = hiitPhaseFor(active.weekNumber);
+  const dl = active.isDeload;
+  const rpeLabel = dl ? WORKOUT_TEMPLATE.hiit.deload.rpe : ph.rpe;
+  const maxRounds = ph.maxRounds;
+  const opts = ph.options.length > 1
+    ? `<div class="variants">${ph.options.map((o, i) => `<button class="chip ${c.work === o.work && c.rest === o.rest ? 'on' : ''}" data-action="hiitOpt" data-i="${i}">${o.work}/${o.rest} s</button>`).join('')}</div>`
+    : '';
+  const result = active.hiit
+    ? `<div class="card">
+        <h3>Resultaat</h3>
+        <p style="margin:6px 0">${active.hiit.completedRounds} / ${active.hiit.plannedRounds} rondes · ${c.work}/${c.rest} s · ${c.modality === 'roeier' ? 'roeier' : 'airbike'}</p>
+        <div class="field"><span class="field-label">RPE</span>
+          <div class="stepper"><button class="st-btn" data-action="hiitRpe" data-d="-0.5" aria-label="RPE min">−</button>
+          <input class="st-val" readonly value="${fmtNum(c.rpe)}" aria-label="RPE">
+          <button class="st-btn" data-action="hiitRpe" data-d="0.5" aria-label="RPE plus">+</button></div>
+        </div>
+        <button class="btn sm ghost" style="margin-top:10px" data-action="hiitStart">Opnieuw starten</button>
+      </div>`
+    : `<button class="btn primary" style="margin-top:4px;min-height:64px;font-size:19px" data-action="hiitStart">▶ Start HIIT-timer</button>`;
+  return `<div class="card">
+    <div class="ex-head"><h2>HIIT-finisher</h2>${dl ? '<span class="badge deload">DELOAD</span>' : ''}</div>
+    <div class="ex-meta"><span class="tag">Fase ${ph.phase} · wk ${ph.weeks[0]}–${ph.weeks[1]}</span><span class="tag" style="color:var(--accent)">RPE ${rpeLabel}</span></div>
+    <div class="note">${esc(WORKOUT_TEMPLATE.hiit.intro)}</div>
+    <div class="variants">
+      <button class="chip ${c.modality === 'airbike' ? 'on' : ''}" data-action="hiitModality" data-v="airbike">Airbike</button>
+      <button class="chip ${c.modality === 'roeier' ? 'on' : ''}" data-action="hiitModality" data-v="roeier">Roeier</button>
+    </div>
+    ${opts}
+    <div class="field" style="margin-top:12px"><span class="field-label">rondes</span>
+      <div class="stepper"><button class="st-btn" data-action="hiitRounds" data-d="-1" aria-label="rondes min">−</button>
+      <input class="st-val" readonly value="${c.rounds}" aria-label="rondes">
+      <button class="st-btn" data-action="hiitRounds" data-d="1" data-max="${maxRounds}" aria-label="rondes plus">+</button></div>
+      <span class="muted small">max ${maxRounds}</span>
+    </div>
+    <div class="muted small" style="margin-top:8px">${c.rounds} × ${c.work} s werk / ${c.rest} s rust ≈ ${Math.round((HIIT_PREP_SEC + c.rounds * c.work + (c.rounds - 1) * c.rest) / 60)} min</div>
+  </div>
+  ${result}`;
+}
+
+function renderFinish() {
+  const log = buildLog(active, Date.now());
+  const n = Object.values(log.exercises).reduce((a, e) => a + e.sets.length, 0);
+  const exs = Object.keys(log.exercises).map(tid => `<div class="log-ex"><b>${esc(nameForTarget(tid))}</b>${esc(fmtSets(configForTarget(tid), log.exercises[tid].sets))}</div>`).join('');
+  return `<div class="card">
+    <h2>Workout afronden</h2>
+    <p class="muted">${log.durationMinutes} min · ${n} sets afgevinkt${log.hiit ? ` · HIIT ${log.hiit.rounds} rondes, RPE ${fmtNum(log.hiit.rpe)}` : ' · geen HIIT'}</p>
+    ${exs || '<div class="muted">Nog geen sets afgevinkt.</div>'}
+  </div>
+  <button class="btn danger" data-action="discardActive">Workout weggooien</button>`;
+}
+
+/* HIIT-overlay */
+function renderHiitOverlay() {
+  const ov = $('#hiit-overlay');
+  ov.hidden = false;
+  ov.innerHTML = `
+    <div class="h-top"><span id="h-mod">${active.hiitCfg && active.hiitCfg.modality === 'roeier' ? 'Roeier' : 'Airbike'}</span><span id="h-total"></span></div>
+    <div class="h-phase" id="h-phase">Klaar</div>
+    <div class="h-time" id="h-time">0:10</div>
+    <div class="h-round" id="h-round"></div>
+    <div class="h-next" id="h-next"></div>
+    <div class="h-controls">
+      <button class="btn main" data-action="hiitPause" id="h-pause">Pauze</button>
+      <button class="btn" data-action="hiitSkip">Skip ›</button>
+      <button class="btn" data-action="hiitStop">Stop</button>
+    </div>`;
+  tick();
+}
+function updateHiitOverlay(st) {
+  const ov = $('#hiit-overlay');
+  if (ov.hidden || !$('#h-time')) renderHiitOverlay();
+  const run = active.hiitRun;
+  ov.className = st.phase + (run.pausedAt ? ' paused' : '');
+  $('#h-phase').textContent = run.pausedAt ? 'Pauze' : (st.phase === 'prep' ? 'Klaarzetten' : st.phase === 'work' ? 'Werk' : 'Rust');
+  $('#h-time').textContent = fmtClock(st.remaining);
+  $('#h-round').textContent = `${st.round} / ${run.rounds}`;
+  $('#h-next').textContent = st.phase === 'rest' ? `Volgende: ronde ${st.round + 1} — ${run.work} s werk` : st.phase === 'prep' ? `Eerst: ${run.work} s werk` : `Daarna: ${st.round < run.rounds ? run.rest + ' s rust' : 'klaar!'}`;
+  $('#h-pause').textContent = run.pausedAt ? '▶ Hervat' : 'Pauze';
+}
+
+/* =====================================================================
+   11. ACTIES (event delegation)
+   ===================================================================== */
+function getSet(d) { const e = active && active.ex[d.t]; return e ? e.sets[Number(d.i)] : null; }
+function fieldStep(tid, key) {
+  if (key === 'rir') return 1;
+  if (key === 'heightCm') return 5;
+  if (key === 'load') { const c = configForTarget(tid); return (c && c.increment) || 1; }
+  return 1;
+}
+
+const ACTIONS = {
+  start() { startWorkout(); },
+  resume() { initAudio(); go('workout'); requestWakeLock(); },
+  nav(d) { go(d.view); },
+  next() {
+    active.stepIndex = clamp(active.stepIndex + 1, 0, STEPS.length - 1);
+    saveActive(); render(false); window.scrollTo(0, 0);
+  },
+  prev() {
+    active.stepIndex = clamp(active.stepIndex - 1, 0, STEPS.length - 1);
+    saveActive(); render(false); window.scrollTo(0, 0);
+  },
+  variant(d) {
+    active.variants[d.ex] = d.v;
+    state.meta.preferredVariants[d.ex] = d.v;
+    saveState(); saveActive(); render();
+  },
+  step(d) {
+    const s = getSet(d); if (!s) return;
+    const st = fieldStep(d.t, d.k);
+    let v = s[d.k];
+    if (v == null) v = Number(d.d) > 0 ? (d.k === 'load' ? st : (d.k === 'heightCm' ? 30 : 0)) : 0;
+    else v = round2(v + Number(d.d) * st);
+    s[d.k] = Math.max(0, v);
+    s.touched = true;
+    saveActive(); render();
+  },
+  done(d) {
+    const entry = active.ex[d.t]; if (!entry) return;
+    const i = Number(d.i);
+    const s = entry.sets[i];
+    s.done = !s.done;
+    if (s.done) {
+      // waarde doorzetten naar volgende, nog niet aangeraakte sets
+      for (let j = i + 1; j < entry.sets.length; j++) {
+        const n = entry.sets[j];
+        if (n.done || n.touched) continue;
+        ['load', 'heightCm', 'band'].forEach(k => { if (k in s && s[k] != null) n[k] = s[k]; });
+      }
+      const loc = locate(d.t);
+      if (loc.block.superset) {
+        const lastEx = loc.block.exercises[loc.block.exercises.length - 1];
+        if (lastEx.id === loc.ex.id) startRest(loc.block.rest, `Superset ${loc.block.superset}`);
+      } else if (loc.ex.rest) {
+        startRest(loc.ex.rest, loc.ex.name);
+      }
+    }
+    saveActive(); render();
+  },
+  rirToggle(d) {
+    const s = getSet(d); if (!s) return;
+    s.rirOn = !s.rirOn;
+    if (s.rirOn && s.rir == null) s.rir = rirDefault(active.weekNumber);
+    if (!s.rirOn) s.rir = null;
+    saveActive(); render();
+  },
+  quality(d) { const s = getSet(d); if (!s) return; s.qualityOk = !s.qualityOk; saveActive(); render(); },
+  addSet(d) {
+    const e = active.ex[d.t]; if (!e) return;
+    const lastSet = e.sets[e.sets.length - 1];
+    const n = Object.assign({}, lastSet, { done: false, touched: false, rir: null, rirOn: false });
+    e.sets.push(n); saveActive(); render();
+  },
+  removeSet(d) {
+    const e = active.ex[d.t]; if (!e || e.sets.length <= 1) return;
+    if (e.sets[e.sets.length - 1].done) return;
+    e.sets.pop(); saveActive(); render();
+  },
+  restAdj(d) {
+    if (!active || !active.rest) return;
+    const now = Date.now();
+    active.rest.endTime = Math.max(now + 1000, active.rest.endTime + Number(d.d) * 1000);
+    active.rest.duration = Math.max(active.rest.duration + Number(d.d) * 1000, active.rest.endTime - now);
+    saveActive(); tick();
+  },
+  restSkip() { if (!active) return; active.rest = null; saveActive(); tick(); },
+
+  hiitStart() { startHiit(); },
+  hiitPause() {
+    const run = active && active.hiitRun; if (!run) return;
+    const now = Date.now();
+    if (run.pausedAt) { run.pausedTotal += now - run.pausedAt; run.pausedAt = null; }
+    else run.pausedAt = now;
+    saveActive(); tick();
+  },
+  hiitSkip() {
+    const run = active && active.hiitRun; if (!run) return;
+    const st = hiitState(run, Date.now());
+    run.startedAt -= st.remaining;
+    saveActive(); tick();
+  },
+  async hiitStop() {
+    const run = active && active.hiitRun; if (!run) return;
+    const st = hiitState(run, Date.now());
+    const completed = st.phase === 'work' ? st.round - 1 : st.phase === 'rest' ? st.round : 0;
+    const v = await ask({ title: 'HIIT stoppen?', text: `${completed} van ${run.rounds} rondes voltooid.`, buttons: [
+      { label: 'Stoppen en opslaan', value: 'stop', kind: 'primary' }, { label: 'Doorgaan', value: 'go' }] });
+    if (v === 'stop' && active && active.hiitRun) { lastHiitIndex = null; finishHiit(completed); }
+  },
+  hiitOpt(d) {
+    const c = ensureHiitCfg(); const ph = hiitPhaseFor(active.weekNumber); const o = ph.options[Number(d.i)];
+    c.work = o.work; c.rest = o.rest; c.optionIndex = Number(d.i); saveActive(); render();
+  },
+  hiitRounds(d) {
+    const c = ensureHiitCfg(); const ph = hiitPhaseFor(active.weekNumber);
+    c.rounds = clamp(c.rounds + Number(d.d), 1, ph.maxRounds); saveActive(); render();
+  },
+  hiitModality(d) { const c = ensureHiitCfg(); c.modality = d.v; if (active.hiit) active.hiit.modality = d.v; saveActive(); render(); },
+  hiitRpe(d) {
+    const c = ensureHiitCfg(); c.rpe = clamp(round2(c.rpe + Number(d.d)), 1, 10);
+    if (active.hiit) active.hiit.rpe = c.rpe; saveActive(); render();
+  },
+
+  async finish() {
+    const log = buildLog(active, Date.now());
+    if (logIsEmpty(log)) {
+      const v = await ask({ title: 'Niets afgevinkt', text: 'Er zijn geen sets of HIIT-rondes gelogd. Workout weggooien?', buttons: [
+        { label: 'Weggooien', value: 'discard', kind: 'danger' }, { label: 'Terug', value: 'back' }] });
+      if (v === 'discard') { clearActive(); releaseWakeLock(); go('home'); }
+      return;
+    }
+    commitActive(Date.now());
+    toast('Workout opgeslagen 💪');
+    go('home');
+  },
+  async discardActive() {
+    const v = await ask({ title: 'Workout weggooien?', text: 'De lopende sessie wordt verwijderd en niet opgeslagen.', buttons: [
+      { label: 'Weggooien', value: 'yes', kind: 'danger' }, { label: 'Annuleren', value: 'no' }] });
+    if (v === 'yes') { clearActive(); releaseWakeLock(); go('home'); }
+  },
+  oldSession() { handleOldSession(); },
+
+  async padelAdd() {
+    const res = await ask({
+      title: 'Padel gespeeld/gepland',
+      body: `<input type="datetime-local" id="padel-dt" value="${toLocalInputValue(new Date())}">`,
+      buttons: [{ label: 'Opslaan', value: 'save', kind: 'primary' }, { label: 'Annuleren', value: 'cancel' }],
+      read: (root) => root.querySelector('#padel-dt').value
+    });
+    if (res.value !== 'save') return;
+    const d = res.extra ? new Date(res.extra) : new Date();
+    if (isNaN(d)) { toast('Ongeldige datum'); return; }
+    state.padelEvents.push({ id: uid('padel'), timestamp: d.toISOString() });
+    saveState(); render(); toast('Padel-event opgeslagen');
+  },
+  padelDelete(d) { state.padelEvents = state.padelEvents.filter(e => e.id !== d.id); saveState(); render(); },
+  padelCleanup() {
+    const cutoff = Date.now() - 7 * DAY;
+    const before = state.padelEvents.length;
+    state.padelEvents = state.padelEvents.filter(e => new Date(e.timestamp).getTime() >= cutoff);
+    saveState(); render(); toast(`${before - state.padelEvents.length} oude event(s) verwijderd`);
+  },
+  weekMinus() { shiftWeek(-1); render(); },
+  weekPlus() { shiftWeek(1); render(); },
+  async newCycle() {
+    const v = await ask({ title: 'Nieuwe 12-wekencyclus?', text: 'Week gaat terug naar 1. Alle logs blijven bewaard en tellen mee voor progressie.', buttons: [
+      { label: 'Start cyclus ' + ((state.meta.cycleNumber || 1) + 1), value: 'yes', kind: 'primary' }, { label: 'Annuleren', value: 'no' }] });
+    if (v === 'yes') { startNewCycle(); render(); toast('Nieuwe cyclus gestart'); }
+  },
+  async deleteLog(d) {
+    const v = await ask({ title: 'Sessie verwijderen?', text: 'Dit kan niet ongedaan gemaakt worden.', buttons: [
+      { label: 'Verwijderen', value: 'yes', kind: 'danger' }, { label: 'Annuleren', value: 'no' }] });
+    if (v === 'yes') { state.logs = state.logs.filter(l => l.id !== d.id); saveState(); render(); }
+  },
+  export() { exportData(); },
+  import() { const f = $('#import-file'); if (f) { f.value = ''; f.click(); } },
+  async reset() {
+    const v1 = await ask({ title: 'Alle data wissen?', text: 'Logs, padel-events, instellingen en de lopende workout worden verwijderd.', buttons: [
+      { label: 'Ja, ga verder', value: 'yes', kind: 'danger' }, { label: 'Annuleren', value: 'no' }] });
+    if (v1 !== 'yes') return;
+    const v2 = await ask({ title: 'Echt zeker?', text: 'Laatste bevestiging. Tip: maak eerst een export.', buttons: [
+      { label: 'Definitief wissen', value: 'yes', kind: 'danger' }, { label: 'Annuleren', value: 'no' }] });
+    if (v2 !== 'yes') return;
+    clearActive();
+    state = defaultState(); saveState();
+    go('home'); toast('Alle data gewist');
+  }
+};
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const fn = ACTIONS[el.dataset.action];
+  if (fn) fn(el.dataset, el, e);
+});
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.id === 'import-file') { handleImportFile(el.files && el.files[0]); return; }
+  if (el.dataset.input !== 'field' || !active) return;
+  const s = getSet(el.dataset); if (!s) return;
+  const k = el.dataset.k;
+  if (k === 'band') s.band = el.value || null;
+  else { const n = parseNum(el.value); s[k] = n == null ? null : Math.max(0, n); }
+  s.touched = true;
+  saveActive(); render();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches && e.target.matches('.st-val')) e.target.blur();
+});
+
+/* =====================================================================
+   12. EXPORT / IMPORT
+   ===================================================================== */
+function exportJSON() { return JSON.stringify(state, null, 2); }
+async function exportData() {
+  const json = exportJSON();
+  const name = `padel-fit-backup-${localDateStr(new Date())}.json`;
+  const blob = new Blob([json], { type: 'application/json' });
+  try {
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Export gedownload');
+}
+function validateImport(obj) {
+  if (!obj || typeof obj !== 'object') return 'Geen geldig JSON-object';
+  if (!obj.meta || typeof obj.meta !== 'object') return 'meta ontbreekt';
+  if (!Array.isArray(obj.logs)) return 'logs ontbreekt';
+  if (obj.padelEvents && !Array.isArray(obj.padelEvents)) return 'padelEvents ongeldig';
+  return null;
+}
+function importJSON(text) {
+  const obj = safeParse(text, null);
+  const err = validateImport(obj);
+  if (err) throw new Error(err);
+  state = normalizeState(obj);
+  saveState();
+  return state;
+}
+async function handleImportFile(file) {
+  if (!file) return;
+  const text = await file.text();
+  const obj = safeParse(text, null);
+  const err = validateImport(obj);
+  if (err) { toast('Import mislukt: ' + err); return; }
+  const v = await ask({ title: 'Back-up importeren?', text: `${obj.logs.length} sessies, ${(obj.padelEvents || []).length} padel-events. Dit vervangt alle huidige data.`, buttons: [
+    { label: 'Importeren', value: 'yes', kind: 'primary' }, { label: 'Annuleren', value: 'no' }] });
+  if (v !== 'yes') return;
+  importJSON(text);
+  render(); toast('Import geslaagd');
+}
+
+/* =====================================================================
+   13. OUDE SESSIE (> 12 uur) & OPSTARTEN
+   ===================================================================== */
+async function handleOldSession() {
+  if (!active) return;
+  const hours = Math.round(activeAge() / HOUR);
+  const v = await ask({
+    title: 'Oude lopende sessie',
+    text: `Oude lopende sessie gevonden (van ${hours} uur geleden). Wil je deze afronden/opslaan of weggooien?`,
+    buttons: [{ label: 'Afronden & opslaan', value: 'save', kind: 'primary' }, { label: 'Weggooien', value: 'discard', kind: 'danger' }]
+  });
+  if (v === 'save') {
+    const log = commitActive(Math.max(active.updatedAt || active.startedAt, active.startedAt + 60000));
+    toast(logIsEmpty(log) ? 'Lege sessie verwijderd' : 'Sessie opgeslagen');
+  } else {
+    clearActive();
+  }
+  go('home');
+}
+
+/* Service Worker + update-banner */
+let reloadRequested = false;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      const showUpdate = (worker) => {
+        const b = $('#update-banner');
+        b.hidden = false;
+        $('#update-btn').onclick = () => { reloadRequested = true; worker.postMessage({ type: 'SKIP_WAITING' }); };
+      };
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw);
+        });
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    } catch (e) { /* offline of file:// */ }
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloadRequested) { reloadRequested = false; location.reload(); }
+  });
+}
+
+/* Testhaakje (handig voor debuggen in de console) */
+window.PadelFit = {
+  getSuggestion, getConfig, findLastNormal, WORKOUT_TEMPLATE, exportJSON, importJSON,
+  get state() { return state; }, get active() { return active; }, currentWeek, hiitState
+};
+
+/* Start */
+if (active && active.hiitRun) { lastHiitIndex = null; }
+render(false);
+if (active && activeAge() > RESUME_MAX_AGE) handleOldSession();
+})();
+</script>
+</body>
+</html>
