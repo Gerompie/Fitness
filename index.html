@@ -286,7 +286,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 /* =====================================================================
    1. CONSTANTEN & SCHEMA
    ===================================================================== */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const STORAGE_KEY = 'padelFit.data';
 const ACTIVE_KEY = 'activeWorkout';
 const HOUR = 3600e3;
@@ -313,27 +313,58 @@ const WORKOUT_TEMPLATE = {
     note: 'Mobiliteit dynamisch — geen statisch rekken vooraf.'
   },
   blocks: [
-    { exercises: [{ id: 'box_jump', name: 'Box jump', type: 'plyo', sets: 3, minReps: 4, maxReps: 4, rest: 90, unit: 'cm', note: 'Explosief omhoog, stap naar beneden.' }] },
+    { exercises: [{ id: 'box_jump', name: 'Box jump', type: 'plyo', sets: 3, minReps: 4, maxReps: 4, rest: 90, unit: 'cm', note: 'Explosief omhoog, stap naar beneden.',
+      variants: [
+        { id: 'box_jump', name: 'Box jump', default: true },
+        { id: 'squat_jump', name: 'Squat jump', unit: null },
+        { id: 'broad_jump', name: 'Broad jump', unit: null }
+      ] }] },
     { exercises: [{ id: 'skater_hop', name: 'Laterale skater hop', type: 'plyo', sets: 3, minReps: 4, maxReps: 4, unilateral: true, rest: 90, note: 'Per been, stabiele landing.' }] },
     { exercises: [{ id: 'deadlift', name: 'Deadlift', type: 'weighted', sets: 3, minReps: 6, maxReps: 8, rest: 120, increment: 5, unit: 'kg',
       variants: [
         { id: 'trap_bar_deadlift', name: 'Trap bar deadlift', default: true },
         { id: 'barbell_deadlift', name: 'Barbell deadlift' },
-        { id: 'kettlebell_deadlift', name: 'Kettlebell deadlift', increment: 4 }
+        { id: 'kettlebell_deadlift', name: 'Kettlebell deadlift', increment: 4 },
+        { id: 'db_romanian_deadlift', name: 'DB Romanian deadlift', increment: 2, unit: 'kg/hand' }
       ] }] },
-    { exercises: [{ id: 'bulgarian_split_squat', name: 'Bulgarian split squat', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, unilateral: true, rest: 90, increment: 2, unit: 'kg/hand' }] },
-    { exercises: [{ id: 'lateral_lunge', name: 'Laterale lunge', type: 'weighted', sets: 2, minReps: 8, maxReps: 10, unilateral: true, rest: 75, increment: 2, unit: 'kg/hand' }] },
+    { exercises: [{ id: 'bulgarian_split_squat', name: 'Bulgarian split squat', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, unilateral: true, rest: 90, increment: 2, unit: 'kg/hand',
+      variants: [
+        { id: 'bulgarian_split_squat', name: 'Bulgarian split squat', default: true },
+        { id: 'reverse_lunge', name: 'DB reverse lunge' },
+        { id: 'step_up', name: 'DB step-up' }
+      ] }] },
+    { exercises: [{ id: 'lateral_lunge', name: 'Laterale lunge', type: 'weighted', sets: 2, minReps: 8, maxReps: 10, unilateral: true, rest: 75, increment: 2, unit: 'kg/hand',
+      variants: [
+        { id: 'lateral_lunge', name: 'Laterale lunge', default: true },
+        { id: 'cossack_squat', name: 'Cossack squat (goblet)', unit: 'kg' }
+      ] }] },
     { exercises: [{ id: 'rotation', name: 'Rotatie', sets: 3, minReps: 10, maxReps: 10, unilateral: true, rest: 60,
       variants: [
         { id: 'cable_rotation', name: 'Cable rotation', default: true, type: 'cable', increment: 1, unit: 'plaatje' },
-        { id: 'medball_rotational_throw', name: 'Medball rotational throw', type: 'weighted', increment: 1, unit: 'kg' }
+        { id: 'medball_rotational_throw', name: 'Medball rotational throw', type: 'weighted', increment: 1, unit: 'kg' },
+        { id: 'band_rotation', name: 'Band rotation', type: 'band', unit: 'bandkleur' }
       ] }] },
     { superset: 'A', rest: 60, exercises: [
-      { id: 'db_push_press', label: 'A1', name: 'DB push press', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, increment: 2, unit: 'kg/hand' },
-      { id: 'db_row', label: 'A2', name: 'DB row', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, increment: 2, unit: 'kg/hand' }
+      { id: 'db_push_press', label: 'A1', name: 'DB push press', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, increment: 2, unit: 'kg/hand',
+        variants: [
+          { id: 'db_push_press', name: 'DB push press', default: true },
+          { id: 'kb_push_press', name: 'KB push press', increment: 4 },
+          { id: 'barbell_push_press', name: 'Barbell push press', increment: 2.5, unit: 'kg' }
+        ] },
+      { id: 'db_row', label: 'A2', name: 'DB row', type: 'weighted', sets: 3, minReps: 8, maxReps: 10, increment: 2, unit: 'kg/hand',
+        variants: [
+          { id: 'db_row', name: 'DB row', default: true },
+          { id: 'cable_row', name: 'Seated cable row', type: 'cable', increment: 1, unit: 'plaatje' },
+          { id: 'inverted_row', name: 'Inverted row', type: 'bodyweight' }
+        ] }
     ] },
     { superset: 'B', rest: 45, exercises: [
-      { id: 'band_ext_rotation', label: 'B1', name: 'Externe schouderrotatie (band)', type: 'band', sets: 2, minReps: 15, maxReps: 15, unilateral: true, unit: 'bandkleur' },
+      { id: 'band_ext_rotation', label: 'B1', name: 'Externe schouderrotatie', type: 'band', sets: 2, minReps: 15, maxReps: 15, unilateral: true, unit: 'bandkleur',
+        variants: [
+          { id: 'band_ext_rotation', name: 'Externe rotatie met band', default: true },
+          { id: 'cable_ext_rotation', name: 'Externe rotatie met kabel', type: 'cable', increment: 1, unit: 'plaatje' },
+          { id: 'side_lying_ext_rotation', name: 'Externe rotatie zijlig (DB)', type: 'weighted', increment: 1, unit: 'kg' }
+        ] },
       { id: 'single_leg_calf_raise', label: 'B2', name: 'Eenbenige kuithef', type: 'bodyweight_or_weighted', sets: 2, minReps: 15, maxReps: 15, unilateral: true, increment: 2, unit: 'kg' }
     ] },
     { exercises: [{ id: 'core_stability', name: 'Core-stabiliteit', type: 'bodyweight', sets: 2, minReps: 8, maxReps: 10, unilateral: true, rest: 45,
@@ -371,6 +402,30 @@ const INSTRUCTIONS = {
     ],
     cues: ['Kies een hoogte waarop je stil en stabiel landt.', 'Knieën wijzen bij de landing dezelfde kant op als je tenen.', 'Elke herhaling opnieuw opstellen; kwaliteit boven aantal.'],
     mistakes: ['Een te hoge box, waardoor je met je knieën tegen je borst landt.', 'Naar beneden springen in plaats van stappen (onnodige belasting op je achillespees).']
+  },
+  squat_jump: {
+    focus: 'Explosieve sprongkracht zonder box: handig als de boxen bezet zijn.',
+    steps: [
+      'Sta met je voeten heupbreed, armen ontspannen.',
+      'Zak snel in een kwart tot halve squat en zwaai je armen naar achteren.',
+      'Spring maximaal omhoog en zwaai je armen mee.',
+      'Land zacht: eerst de voorvoet, dan de hele voet, knieën gebogen.',
+      'Sta even stil en reset voor de volgende sprong.'
+    ],
+    cues: ['Zachte, stille landing.', 'Elke herhaling opnieuw opstellen; niet doorstuiteren.'],
+    mistakes: ['Knieën die bij de landing naar binnen klappen.', 'Landen met gestrekte benen.']
+  },
+  broad_jump: {
+    focus: 'Horizontale explosiviteit voor je eerste stappen naar de bal.',
+    steps: [
+      'Sta met je voeten heupbreed achter een lijn.',
+      'Zwaai je armen naar achteren en duw je heupen naar achteren.',
+      'Spring zo ver mogelijk naar voren en zwaai je armen mee.',
+      'Land zacht in squathouding en houd de landing 1–2 seconden stil.',
+      'Loop terug en reset.'
+    ],
+    cues: ['Liever stabiel landen dan ver springen.', 'Knieën boven je tenen bij de landing.'],
+    mistakes: ['Voorover vallen bij de landing.', 'Landen met gestrekte benen.']
   },
   skater_hop: {
     focus: 'Zijwaartse explosiviteit en een stabiele landing, zoals bij snel verplaatsen op de baan.',
@@ -420,6 +475,17 @@ const INSTRUCTIONS = {
     cues: ['Denk aan een deur met je billen dichtduwen.', 'Schenen blijven redelijk verticaal.'],
     mistakes: ['Squatten in plaats van scharnieren vanuit de heup.', 'Ronde rug bij het oppakken.']
   },
+  db_romanian_deadlift: {
+    focus: 'Hamstrings en billen; alternatief als de trap bar en de stangen bezet zijn.',
+    steps: [
+      'Sta rechtop met een dumbbell in elke hand voor je dijen, voeten heupbreed.',
+      'Buig je knieën licht en duw je heupen naar achteren.',
+      'Laat de dumbbells langs je benen zakken tot net onder je knieën of halverwege je scheen, rug neutraal.',
+      'Voel de rek in je hamstrings en duw dan je heupen naar voren tot je rechtop staat; span bovenin je billen aan.'
+    ],
+    cues: ['De dumbbells blijven dicht langs je benen.', 'Knieën blijven licht gebogen en bewegen bijna niet.'],
+    mistakes: ['Een ronde rug om dieper te komen.', 'Squatten in plaats van heupen naar achteren.']
+  },
   bulgarian_split_squat: {
     focus: 'Eenbenige beenkracht en balans; per been trainen voorkomt dat je sterke kant compenseert.',
     steps: [
@@ -432,6 +498,30 @@ const INSTRUCTIONS = {
     cues: ['Romp licht voorover = meer bil, rechtop = meer bovenbeen.', 'Voorste knie mag over je tenen, zolang je hiel aan de grond blijft.'],
     mistakes: ['Voorste voet te dicht bij de bank (hiel komt los).', 'Knie die naar binnen klapt.', 'Afzetten met je achterste been.']
   },
+  reverse_lunge: {
+    focus: 'Eenbenige beenkracht zonder bank; vriendelijk voor je knieën.',
+    steps: [
+      'Sta rechtop met een dumbbell in elke hand.',
+      'Stap met één been een grote stap naar achteren.',
+      'Zak tot je achterste knie net boven de grond is.',
+      'Duw jezelf via je voorste voet terug naar de startpositie.',
+      'Doe eerst alle reps op het ene been, dan het andere. Log L en R apart.'
+    ],
+    cues: ['Het gewicht rust vooral op je voorste been.', 'Romp rechtop of licht voorover.'],
+    mistakes: ['Een te korte stap, waardoor je voorste hiel loskomt.', 'Zwaaien of je evenwicht verliezen: rustiger bewegen.']
+  },
+  step_up: {
+    focus: 'Eenbenige kracht en heupstrekking; je hebt alleen een bank of box nodig.',
+    steps: [
+      'Zet een bank of box op ongeveer kniehoogte neer en pak een dumbbell in elke hand.',
+      'Zet één hele voet op de box.',
+      'Duw jezelf via dat been omhoog tot je rechtop op de box staat.',
+      'Zak langzaam (±2 s) terug met hetzelfde been.',
+      'Doe eerst alle reps op het ene been, dan het andere. Log L en R apart.'
+    ],
+    cues: ['Je onderste been zet niet af; het hangt alleen mee.', 'Kies een hoogte waarbij je knie ongeveer 90° gebogen is.'],
+    mistakes: ['Afzetten met je onderste been.', 'Knie die naar binnen klapt.']
+  },
   lateral_lunge: {
     focus: 'Zijwaartse kracht en mobiliteit in heup en lies, belangrijk voor padelbewegingen.',
     steps: [
@@ -443,6 +533,17 @@ const INSTRUCTIONS = {
     ],
     cues: ['Knie van het stapbeen boven je tenen.', 'Borst omhoog, rug recht.', 'Zak alleen zo diep als je met een vlakke rug haalt.'],
     mistakes: ['Knie die naar binnen klapt.', 'Ronde rug of te ver voorover hangen.']
+  },
+  cossack_squat: {
+    focus: 'Zijwaartse kracht en heup-/liesmobiliteit; je hebt alleen een kettlebell of dumbbell nodig.',
+    steps: [
+      'Sta breed met je tenen iets naar buiten en houd een kettlebell of dumbbell tegen je borst (goblet).',
+      'Zak zijwaarts op één been tot een diepe squat.',
+      'Het andere been blijft gestrekt, met je tenen omhoog.',
+      'Duw jezelf terug naar het midden. Doe de reps per kant en log L en R apart.'
+    ],
+    cues: ['Borst omhoog.', 'Zak alleen zo diep als je met je hiel aan de grond haalt.'],
+    mistakes: ['Hiel die van de grond komt.', 'Ronde rug onderin.']
   },
   cable_rotation: {
     focus: 'Rotatiekracht vanuit je heupen, zoals bij een forehand of backhand.',
@@ -466,6 +567,17 @@ const INSTRUCTIONS = {
     cues: ['Maximale intentie per worp.', 'Stop de set als de snelheid zichtbaar daalt.'],
     mistakes: ['Een armworp zonder heupinzet.', 'Te zware bal, waardoor het traag wordt.']
   },
+  band_rotation: {
+    focus: 'Rotatiekracht vanuit je heupen; een band is bijna altijd vrij.',
+    steps: [
+      'Bevestig een band op borsthoogte en ga er zijwaarts naast staan, voeten schouderbreed.',
+      'Pak de band met beide handen, armen bijna gestrekt voor je borst.',
+      'Draai weg van het anker vanuit je heupen en romp; je achterste voet draait mee.',
+      'Kom gecontroleerd terug. Doe de reps per kant en log L en R apart.'
+    ],
+    cues: ['Meer weerstand: stap verder van het anker of kies een zwaardere band.', 'Eerst de heupen, dan de romp.'],
+    mistakes: ['Alleen met je armen trekken.', 'Te snel terug laten schieten.']
+  },
   db_push_press: {
     focus: 'Kracht van been naar arm: explosief boven je hoofd drukken.',
     steps: [
@@ -478,6 +590,28 @@ const INSTRUCTIONS = {
     cues: ['Snelle, korte dip; geen squat.', 'Buik en billen aangespannen.'],
     mistakes: ['Holle rug bovenin.', 'Te diepe dip, waardoor je kracht verliest.']
   },
+  kb_push_press: {
+    focus: 'Zelfde beweging als de DB push press, met kettlebells.',
+    steps: [
+      'Breng de kettlebells naar je schouders (rack): handvat in je hand, de bel rust op je onderarm.',
+      'Maak een korte dip: buig je knieën 5–10 cm, romp rechtop.',
+      'Strek je benen explosief en druk de kettlebells boven je hoofd tot je armen gestrekt zijn.',
+      'Laat ze gecontroleerd terugzakken naar de rackpositie.'
+    ],
+    cues: ['Polsen recht; de bel rust tegen je onderarm.', 'Buik en billen aangespannen.'],
+    mistakes: ['Een holle rug bovenin.', 'De bel die bij het zakken tegen je pols klapt: rustig laten zakken.']
+  },
+  barbell_push_press: {
+    focus: 'Zelfde beweging als de DB push press, met een stang.',
+    steps: [
+      'Leg de stang voor op je schouders (front rack), handen net breder dan schouderbreed.',
+      'Maak een korte dip: buig je knieën 5–10 cm, romp rechtop.',
+      'Strek je benen explosief en druk de stang recht omhoog; beweeg je hoofd even naar achteren en dan weer "door het raam" naar voren.',
+      'Eindig met gestrekte armen en laat de stang gecontroleerd terugzakken naar je schouders.'
+    ],
+    cues: ['De stang beweegt in een rechte lijn omhoog.', 'Ellebogen iets voor de stang in de startpositie.'],
+    mistakes: ['Een holle rug bovenin.', 'Een te diepe dip.']
+  },
   db_row: {
     focus: 'Rugkracht en schouderbalans als tegenhanger van het drukwerk.',
     steps: [
@@ -489,6 +623,28 @@ const INSTRUCTIONS = {
     cues: ['Ellebogen langs je lichaam, niet wijd uit.', 'Je romp blijft stil; geen zwaai.', 'Alternatief: met borst op een schuine bank.'],
     mistakes: ['Ronde rug.', 'Trekken met je schouders omhoog (shrug) in plaats van ellebogen naar achteren.']
   },
+  cable_row: {
+    focus: 'Rugkracht met de kabel: alternatief voor de DB row.',
+    steps: [
+      'Ga zitten met je voeten tegen de steunen, knieën licht gebogen.',
+      'Pak de handgreep met gestrekte armen; zit rechtop met een neutrale rug.',
+      'Trek de handgreep naar je buik, ellebogen langs je lichaam, schouderbladen naar elkaar.',
+      'Laat gecontroleerd terug zonder voorover te rollen.'
+    ],
+    cues: ['Je romp blijft stil.', 'Gewicht = aantal plaatjes op de stack.'],
+    mistakes: ['Achterover hangen om het gewicht te verplaatsen.', 'Schouders die omhoog trekken.']
+  },
+  inverted_row: {
+    focus: 'Rugkracht met je eigen lichaamsgewicht: een stang in een rek of een TRX volstaat.',
+    steps: [
+      'Zet een stang op heuphoogte in een rek of smith machine, of gebruik een TRX.',
+      'Ga eronder hangen; je lichaam is één rechte lijn van hielen tot hoofd.',
+      'Trek je borst naar de stang, ellebogen langs je lichaam.',
+      'Laat jezelf gecontroleerd zakken.'
+    ],
+    cues: ['Zwaarder: voeten verder naar voren, zodat je lichaam horizontaler hangt.', 'Billen en buik aangespannen; heupen zakken niet door.'],
+    mistakes: ['Heupen die doorzakken.', 'Kin naar de stang steken in plaats van je borst.']
+  },
   band_ext_rotation: {
     focus: 'Rotator cuff sterker maken: preventie voor je slagschouder.',
     steps: [
@@ -499,6 +655,28 @@ const INSTRUCTIONS = {
     ],
     cues: ['Je elleboog blijft tegen je zij.', 'Lichte band; rustig en gecontroleerd.'],
     mistakes: ['Romp meedraaien.', 'Te zware band, waardoor je elleboog loskomt.']
+  },
+  cable_ext_rotation: {
+    focus: 'Rotator cuff trainen met de kabel; zelfde beweging als met de band.',
+    steps: [
+      'Zet de kabel op ellebooghoogte en ga zijwaarts staan; de te trainen arm is het verst van de kabel.',
+      'Elleboog 90° gebogen en tegen je zij (eventueel met een opgerold handdoekje ertussen).',
+      'Draai je onderarm naar buiten, weg van je buik.',
+      'Kom langzaam terug (±2 s). Doe 15 per arm en log L en R apart.'
+    ],
+    cues: ['Licht gewicht: 1–2 plaatjes is meestal genoeg.', 'Je elleboog blijft tegen je zij.'],
+    mistakes: ['Romp meedraaien.', 'Te zwaar, waardoor je elleboog loskomt.']
+  },
+  side_lying_ext_rotation: {
+    focus: 'Rotator cuff trainen met een lichte dumbbell, zonder band of kabel.',
+    steps: [
+      'Ga op je zij liggen op een bank of mat; de te trainen arm ligt boven.',
+      'Elleboog 90° gebogen en tegen je zij (opgerold handdoekje ertussen), dumbbell bij je buik.',
+      'Draai je onderarm omhoog tot hij ongeveer verticaal staat.',
+      'Laat langzaam zakken (±2 s). Doe 15 per arm en log L en R apart.'
+    ],
+    cues: ['Heel licht gewicht: 1–3 kg.', 'Alleen je onderarm beweegt.'],
+    mistakes: ['Je romp naar achteren laten rollen.', 'Te zwaar beginnen.']
   },
   single_leg_calf_raise: {
     focus: 'Kuit en achillespees sterker maken voor sprints en sprongen.',
@@ -750,9 +928,9 @@ function locate(targetId) {
   for (let bi = 0; bi < WORKOUT_TEMPLATE.blocks.length; bi++) {
     const block = WORKOUT_TEMPLATE.blocks[bi];
     for (const ex of block.exercises) {
-      if (ex.id === targetId) return { block, ex, variant: null };
       const v = ex.variants && ex.variants.find(x => x.id === targetId);
       if (v) return { block, ex, variant: v };
+      if (ex.id === targetId) return { block, ex, variant: null };
     }
   }
   return null;
@@ -1406,7 +1584,8 @@ function renderExerciseCard(ex, block) {
   const rirTxt = active.isDeload ? '3–4' : targetRir(active.weekNumber);
   const repsTxt = cfg.minReps === cfg.maxReps ? `${cfg.maxReps}` : `${cfg.minReps}–${cfg.maxReps}`;
   const restTxt = block.superset ? (block.exercises[block.exercises.length - 1].id === ex.id ? `${block.rest} s rust na deze` : 'geen rust → direct door') : (ex.rest ? `${ex.rest} s rust` : 'rust naar gevoel');
-  const variants = ex.variants ? `<div class="variants">${ex.variants.map(v => `<button class="chip ${v.id === cfg.targetId ? 'on' : ''}" data-action="variant" data-ex="${ex.id}" data-v="${v.id}">${esc(v.name)}</button>`).join('')}</div>` : '';
+  const variants = ex.variants ? `<div class="variants">${ex.variants.map(v => `<button class="chip ${v.id === cfg.targetId ? 'on' : ''}" data-action="variant" data-ex="${ex.id}" data-v="${v.id}">${esc(v.name)}</button>`).join('')}</div>
+    <div class="muted small" style="margin-top:6px">Druk bij het apparaat? Kies een alternatief — elke variant heeft een eigen progressie.</div>` : '';
   const prev = last
     ? `<div class="prev"><b>Vorige keer (wk ${esc(last.log.weekNumber)}):</b> ${esc(fmtSets(cfg, last.entry.sets))}</div>`
     : `<div class="prev"><b>Vorige keer:</b> nog geen normale sessie${cfg.variantName ? ' met deze variant' : ''}</div>`;
