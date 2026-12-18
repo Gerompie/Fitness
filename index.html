@@ -247,6 +247,12 @@ details.log .log-body { padding: 0 14px 14px; }
 .log-ex b { display: block; }
 .padel-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
 .padel-item:first-child { border-top: 0; }
+.info { margin-top: 10px; background: var(--sunk); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+.info .focus { color: var(--accent); font-weight: 650; margin-bottom: 8px; }
+.info h4 { margin: 10px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.info ol, .info ul { margin: 0; padding-left: 20px; }
+.info li { margin: 4px 0; }
+.lib-group { margin: 18px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
 hr.sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 </style>
 </head>
@@ -280,7 +286,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 /* =====================================================================
    1. CONSTANTEN & SCHEMA
    ===================================================================== */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const STORAGE_KEY = 'padelFit.data';
 const ACTIVE_KEY = 'activeWorkout';
 const HOUR = 3600e3;
@@ -349,6 +355,194 @@ const WORKOUT_TEMPLATE = {
   cooldown: {
     title: 'Cooling-down', duration: '3–5 min',
     items: ['3 min heel rustig uitfietsen/-roeien', 'Eventueel licht rekken (20–30 s per spiergroep)', 'Direct water drinken']
+  }
+};
+
+/* Uitleg per oefening (key = variantId of exerciseId) */
+const INSTRUCTIONS = {
+  box_jump: {
+    focus: 'Explosieve sprongkracht voor je eerste stap en smashes.',
+    steps: [
+      'Sta op ±30 cm voor de box, voeten heupbreed.',
+      'Zwaai je armen naar achteren en zak snel in een kwart squat.',
+      'Spring explosief omhoog en zwaai je armen mee naar voren.',
+      'Land zacht met de hele voet midden op de box, knieën licht gebogen.',
+      'Kom volledig rechtop en stap rustig één voor één naar beneden.'
+    ],
+    cues: ['Kies een hoogte waarop je stil en stabiel landt.', 'Knieën wijzen bij de landing dezelfde kant op als je tenen.', 'Elke herhaling opnieuw opstellen; kwaliteit boven aantal.'],
+    mistakes: ['Een te hoge box, waardoor je met je knieën tegen je borst landt.', 'Naar beneden springen in plaats van stappen (onnodige belasting op je achillespees).']
+  },
+  skater_hop: {
+    focus: 'Zijwaartse explosiviteit en een stabiele landing, zoals bij snel verplaatsen op de baan.',
+    steps: [
+      'Sta op één been, knie licht gebogen, heup iets naar achteren.',
+      'Zet krachtig af naar opzij.',
+      'Land op het andere been en houd de landing 1–2 seconden stil (stick).',
+      'Spring terug. Telling: 4 landingen per been.'
+    ],
+    cues: ['Knie boven je voet, niet naar binnen.', 'Romp licht voorover en armen meebewegen voor balans.', 'Begin met een kleine afstand en vergroot die pas als de landing stabiel blijft.'],
+    mistakes: ['Doorstuiteren zonder stilstaande landing.', 'Knie die bij de landing naar binnen klapt.']
+  },
+  trap_bar_deadlift: {
+    focus: 'Kracht in benen, billen en rug; de trap bar is vriendelijk voor je onderrug.',
+    steps: [
+      'Ga midden in de trap bar staan, voeten heupbreed.',
+      'Zak met je heupen naar achteren en omlaag en pak de handgrepen in het midden.',
+      'Borst omhoog, rug neutraal, armen gestrekt. Adem in en span je buik aan.',
+      'Duw de vloer weg tot je volledig rechtop staat; heupen en knieën strekken tegelijk.',
+      'Zet de bar gecontroleerd neer: heupen eerst naar achteren.'
+    ],
+    cues: ['"Duw de vloer weg" in plaats van "trek de stang op".', 'Oksels dicht: span je brede rugspieren aan.', 'Bovenin rechtop staan, niet achterover leunen.'],
+    mistakes: ['Een ronde rug, vooral bij de eerste centimeters.', 'Heupen die eerst omhoog schieten.', 'Achterover leunen bovenin (holle rug).']
+  },
+  barbell_deadlift: {
+    focus: 'Klassieke deadlift: kracht in je hele achterketen.',
+    steps: [
+      'Voeten heupbreed, stang boven het midden van je voet (2–3 cm van je scheenbenen).',
+      'Buig voorover en pak de stang net buiten je knieën.',
+      'Breng je schenen naar de stang, heupen hoger dan je knieën, rug neutraal, borst trots.',
+      'Trek de "speling" uit de stang, adem in en span je buik aan.',
+      'Duw de vloer weg; houd de stang dicht langs je benen tot je rechtop staat.',
+      'Terug: heupen naar achteren tot de stang langs je knieën is, dan pas knieën buigen.'
+    ],
+    cues: ['De stang beweegt in een rechte lijn omhoog.', 'Kijk naar een punt op de grond ±2 m voor je.', 'Billen aanspannen bovenin.'],
+    mistakes: ['Stang die van je lichaam wegdrijft.', 'Heupen die eerst omhoog schieten (stiff-leg).', 'Ronde onderrug.']
+  },
+  kettlebell_deadlift: {
+    focus: 'Heupscharnier (hip hinge) aanleren of trainen met een kettlebell.',
+    steps: [
+      'Zet de kettlebell tussen je voeten, onder het midden van je voet.',
+      'Duw je heupen naar achteren, knieën licht gebogen, en pak het handvat met beide handen.',
+      'Rug neutraal, schouders naar achteren en omlaag.',
+      'Duw je heupen naar voren en kom rechtop; span bovenin je billen aan.',
+      'Zak gecontroleerd terug via dezelfde heupbeweging.'
+    ],
+    cues: ['Denk aan een deur met je billen dichtduwen.', 'Schenen blijven redelijk verticaal.'],
+    mistakes: ['Squatten in plaats van scharnieren vanuit de heup.', 'Ronde rug bij het oppakken.']
+  },
+  bulgarian_split_squat: {
+    focus: 'Eenbenige beenkracht en balans; per been trainen voorkomt dat je sterke kant compenseert.',
+    steps: [
+      'Leg de wreef van je achterste voet op een bank (±kniehoogte).',
+      'Zet je voorste voet een grote stap naar voren; dumbbells naast je lichaam.',
+      'Zak recht omlaag tot je achterste knie bijna de grond raakt.',
+      'Duw jezelf omhoog via de hele voorste voet.',
+      'Doe eerst alle reps op het ene been, dan het andere. Log reps L en R apart.'
+    ],
+    cues: ['Romp licht voorover = meer bil, rechtop = meer bovenbeen.', 'Voorste knie mag over je tenen, zolang je hiel aan de grond blijft.'],
+    mistakes: ['Voorste voet te dicht bij de bank (hiel komt los).', 'Knie die naar binnen klapt.', 'Afzetten met je achterste been.']
+  },
+  lateral_lunge: {
+    focus: 'Zijwaartse kracht en mobiliteit in heup en lies, belangrijk voor padelbewegingen.',
+    steps: [
+      'Sta rechtop met je voeten bij elkaar, een dumbbell in elke hand (of één tegen je borst).',
+      'Stap breed opzij en zak met je heup naar achteren op het stapbeen.',
+      'Het andere been blijft gestrekt; beide voeten blijven plat en wijzen naar voren.',
+      'Duw jezelf krachtig terug naar de startpositie.',
+      'Doe de reps per kant en log L en R apart.'
+    ],
+    cues: ['Knie van het stapbeen boven je tenen.', 'Borst omhoog, rug recht.', 'Zak alleen zo diep als je met een vlakke rug haalt.'],
+    mistakes: ['Knie die naar binnen klapt.', 'Ronde rug of te ver voorover hangen.']
+  },
+  cable_rotation: {
+    focus: 'Rotatiekracht vanuit je heupen, zoals bij een forehand of backhand.',
+    steps: [
+      'Zet de kabel op borsthoogte en ga er zijwaarts naast staan, voeten schouderbreed.',
+      'Pak het handvat met beide handen, armen bijna gestrekt voor je borst.',
+      'Draai weg van de kabel vanuit je heupen en romp; je achterste voet draait mee.',
+      'Kom gecontroleerd terug. Doe de reps per kant en log L en R apart.'
+    ],
+    cues: ['Je handen blijven voor je borstbeen.', 'Eerst de heupen, dan de romp.', 'Gewicht = aantal plaatjes op de stack.'],
+    mistakes: ['Alleen met je armen trekken.', 'Draaien vanuit je onderrug zonder heupen.']
+  },
+  medball_rotational_throw: {
+    focus: 'Explosieve rotatie: dezelfde keten als je slagen.',
+    steps: [
+      'Sta zijwaarts op 1–2 m van een stevige muur, medicijnbal op heuphoogte.',
+      'Laad op: draai naar achteren, gewicht op je achterste been.',
+      'Explodeer: eerst je heupen, dan je romp; gooi de bal hard tegen de muur.',
+      'Vang de bal, reset en herhaal. Doe de reps per kant.'
+    ],
+    cues: ['Maximale intentie per worp.', 'Stop de set als de snelheid zichtbaar daalt.'],
+    mistakes: ['Een armworp zonder heupinzet.', 'Te zware bal, waardoor het traag wordt.']
+  },
+  db_push_press: {
+    focus: 'Kracht van been naar arm: explosief boven je hoofd drukken.',
+    steps: [
+      'Houd de dumbbells op schouderhoogte, ellebogen iets voor je lichaam.',
+      'Maak een korte dip: buig je knieën 5–10 cm, romp rechtop.',
+      'Strek je benen explosief en druk de dumbbells in één beweging boven je hoofd.',
+      'Eindig met gestrekte armen, biceps bij je oren.',
+      'Laat ze gecontroleerd zakken naar je schouders.'
+    ],
+    cues: ['Snelle, korte dip; geen squat.', 'Buik en billen aangespannen.'],
+    mistakes: ['Holle rug bovenin.', 'Te diepe dip, waardoor je kracht verliest.']
+  },
+  db_row: {
+    focus: 'Rugkracht en schouderbalans als tegenhanger van het drukwerk.',
+    steps: [
+      'Pak twee dumbbells en scharnier vanuit je heupen tot je romp ±45° voorover staat, knieën licht gebogen.',
+      'Armen hangen gestrekt onder je schouders, rug neutraal.',
+      'Trek je ellebogen naar je heupen; schouderbladen naar achteren en omlaag.',
+      'Houd kort vast en laat gecontroleerd zakken.'
+    ],
+    cues: ['Ellebogen langs je lichaam, niet wijd uit.', 'Je romp blijft stil; geen zwaai.', 'Alternatief: met borst op een schuine bank.'],
+    mistakes: ['Ronde rug.', 'Trekken met je schouders omhoog (shrug) in plaats van ellebogen naar achteren.']
+  },
+  band_ext_rotation: {
+    focus: 'Rotator cuff sterker maken: preventie voor je slagschouder.',
+    steps: [
+      'Bevestig de band op ellebooghoogte en ga zijwaarts staan; de te trainen arm is het verst van het anker.',
+      'Elleboog 90° gebogen en tegen je zij (eventueel met een opgerold handdoekje ertussen).',
+      'Draai je onderarm naar buiten, weg van je buik.',
+      'Kom langzaam terug (±2 s). Doe 15 per arm en log L en R apart.'
+    ],
+    cues: ['Je elleboog blijft tegen je zij.', 'Lichte band; rustig en gecontroleerd.'],
+    mistakes: ['Romp meedraaien.', 'Te zware band, waardoor je elleboog loskomt.']
+  },
+  single_leg_calf_raise: {
+    focus: 'Kuit en achillespees sterker maken voor sprints en sprongen.',
+    steps: [
+      'Sta op één been op de rand van een trede, hiel vrij; houd je ergens vast voor balans.',
+      'Zak langzaam (2–3 s) met je hiel onder de trede.',
+      'Kom zo hoog mogelijk op de bal van je voet en houd 1 seconde vast.',
+      'Herhaal; doe 15 per been en log L en R apart.'
+    ],
+    cues: ['Knie gestrekt.', 'Volledige bewegingsuitslag.', 'Extra gewicht: dumbbell in de hand aan dezelfde kant. Leeg veld = lichaamsgewicht.'],
+    mistakes: ['Stuiteren onderin.', 'Half bereik.']
+  },
+  dead_bug: {
+    focus: 'Rompstabiliteit: je romp stil houden terwijl armen en benen bewegen.',
+    steps: [
+      'Lig op je rug, armen recht omhoog, heupen en knieën 90° gebogen.',
+      'Druk je onderrug zacht in de mat; ribben omlaag.',
+      'Strek langzaam je tegenovergestelde arm en been uit tot net boven de grond en adem uit.',
+      'Kom terug en wissel. Log de reps per kant (L/R).'
+    ],
+    cues: ['Je onderrug blijft de hele tijd contact houden met de mat.', 'Langzaam is moeilijker en beter.'],
+    mistakes: ['Holle rug tijdens het uitstrekken.', 'Te snel bewegen.']
+  },
+  bird_dog: {
+    focus: 'Rompstabiliteit en rugcontrole op handen en knieën.',
+    steps: [
+      'Ga op handen en knieën zitten: handen onder je schouders, knieën onder je heupen.',
+      'Rug neutraal, buik licht aangespannen.',
+      'Strek je tegenovergestelde arm en been tot horizontaal en houd 2 seconden vast.',
+      'Kom terug en wissel. Log de reps per kant (L/R).'
+    ],
+    cues: ['Je heupen blijven recht (alsof er een glas water op je rug staat).', 'Reik lang, niet hoog.'],
+    mistakes: ['Heup die opendraait.', 'Been te hoog tillen, waardoor je een holle rug krijgt.']
+  },
+  wrist_work: {
+    focus: 'Pols- en onderarmspieren sterker maken tegen padel-/tenniselleboog.',
+    steps: [
+      'Leg je onderarm op je dij of een bank, pols net over de rand.',
+      'Extensies: handpalm naar beneden; beweeg je hand langzaam omhoog en omlaag.',
+      'Curls: handpalm naar boven; zelfde beweging.',
+      'Zak telkens langzaam (±3 s). Wissel per set van richting of doe beide.'
+    ],
+    cues: ['Licht gewicht; alleen de pols beweegt.', 'Vooral de langzame neergaande fase bij extensies helpt tegen padel-elleboog.'],
+    mistakes: ['Te zwaar, waardoor je onderarm meebeweegt.', 'Snel en ongecontroleerd.']
   }
 };
 
@@ -994,6 +1188,7 @@ const VIEWS = {
         <button class="btn sm ghost" style="margin-top:8px" data-action="discardActive">Sessie weggooien</button></div>` : ''}
       ${old ? `<div class="banner-warn">Oude lopende sessie gevonden (van ${Math.round(activeAge() / HOUR)} uur geleden).</div>` : ''}
       <button class="list-btn" data-action="padelAdd"><span>🎾 Padel gespeeld/gepland</span><span>+</span></button>
+      <button class="list-btn" data-action="nav" data-view="library"><span>Oefeningen & uitleg</span><span>›</span></button>
       <button class="list-btn" data-action="nav" data-view="history"><span>Historie</span><span>›</span></button>
       <button class="list-btn" data-action="nav" data-view="settings"><span>Instellingen & back-up</span><span>›</span></button>
       <p class="muted small" style="text-align:center;margin-top:18px">${state.logs.length} ${state.logs.length === 1 ? 'sessie' : 'sessies'} gelogd · v${APP_VERSION}</p>
@@ -1057,6 +1252,29 @@ const VIEWS = {
     </div>`;
   },
 
+  library() {
+    const blocks = WORKOUT_TEMPLATE.blocks.map(block => {
+      const head = block.superset ? `<div class="lib-group">Superset ${esc(block.superset)} · daarna ${block.rest} s rust</div>` : '';
+      const items = block.exercises.map(ex => {
+        const reps = ex.minReps === ex.maxReps ? `${ex.maxReps}` : `${ex.minReps}–${ex.maxReps}`;
+        const meta = `${ex.sets} × ${reps}${ex.unilateral ? ' per kant' : ''}${!block.superset && ex.rest ? ` · ${ex.rest} s rust` : ''}`;
+        const bodies = ex.variants
+          ? ex.variants.map(v => `<h3 style="margin-top:12px">${esc(v.name)}</h3>${infoHtml(instructionFor(v.id, ex.id))}`).join('')
+          : infoHtml(instructionFor(ex.id, ex.id));
+        return `<details class="log" data-lib="${ex.id}"><summary>
+          <div class="row"><b class="grow">${ex.label ? `<span class="muted">${esc(ex.label)}</span> ` : ''}${esc(ex.name)}</b>${ex.optional ? '<span class="tag opt">optioneel</span>' : ''}</div>
+          <div class="muted small">${esc(meta)}${ex.variants ? ` · ${ex.variants.length} varianten` : ''}</div>
+        </summary><div class="log-body">${bodies}</div></details>`;
+      }).join('');
+      return head + items;
+    }).join('');
+    return `<div class="wrap">
+      <div class="topbar"><button class="icon-btn" data-action="nav" data-view="home" aria-label="Terug">‹</button><h1>Oefeningen & uitleg</h1></div>
+      <p class="muted small" style="margin:4px 0 0">In volgorde van de workout. Tik op een oefening voor de uitleg. Voel je pijn (geen spierbrand)? Stop de oefening.</p>
+      ${blocks}
+    </div>`;
+  },
+
   settings() {
     const w = currentWeek();
     const events = state.padelEvents.slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
@@ -1100,6 +1318,18 @@ const VIEWS = {
     </div>`;
   }
 };
+
+let openInfo = new Set();
+function instructionFor(targetId, exerciseId) { return INSTRUCTIONS[targetId] || INSTRUCTIONS[exerciseId] || null; }
+function infoHtml(ins) {
+  if (!ins) return '<div class="info muted">Nog geen uitleg beschikbaar.</div>';
+  return `<div class="info">
+    <div class="focus">${esc(ins.focus)}</div>
+    <h4>Uitvoering</h4><ol>${ins.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    ${ins.cues && ins.cues.length ? `<h4>Let op</h4><ul>${ins.cues.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${ins.mistakes && ins.mistakes.length ? `<h4>Veelgemaakte fouten</h4><ul>${ins.mistakes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  </div>`;
+}
 
 function renderListCard(c) {
   return `<div class="card">
@@ -1184,8 +1414,10 @@ function renderExerciseCard(ex, block) {
     <div class="ex-head">
       <h2>${ex.label ? `<span class="muted">${esc(ex.label)}</span> ` : ''}${esc(ex.name)}</h2>
       ${ex.optional ? '<span class="tag opt">optioneel</span>' : ''}
+      <button class="chip small ${openInfo.has(cfg.targetId) ? 'on' : ''}" data-action="info" data-t="${cfg.targetId}" aria-expanded="${openInfo.has(cfg.targetId)}">ⓘ Uitleg</button>
     </div>
     ${variants}
+    ${openInfo.has(cfg.targetId) ? infoHtml(instructionFor(cfg.targetId, ex.id)) : ''}
     <div class="ex-meta">
       <span class="tag">${entry.sets.length} × ${repsTxt}${cfg.unilateral ? ' per kant' : ''}</span>
       <span class="tag" style="color:var(--accent)">doel RIR ${rirTxt}</span>
@@ -1351,6 +1583,7 @@ const ACTIONS = {
     if (!s.rirOn) s.rir = null;
     saveActive(); render();
   },
+  info(d) { if (openInfo.has(d.t)) openInfo.delete(d.t); else openInfo.add(d.t); render(); },
   quality(d) { const s = getSet(d); if (!s) return; s.qualityOk = !s.qualityOk; saveActive(); render(); },
   addSet(d) {
     const e = active.ex[d.t]; if (!e) return;

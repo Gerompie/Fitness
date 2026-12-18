@@ -2,7 +2,7 @@
  * Cache-first. Verhoog CACHE_VERSION bij elke nieuwe release (v1 → v2 → ...):
  * de app toont dan onderaan "Nieuwe versie beschikbaar · Herlaad".
  */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_PREFIX = 'padel-fit-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
