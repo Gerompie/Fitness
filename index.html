@@ -286,7 +286,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 /* =====================================================================
    1. CONSTANTEN & SCHEMA
    ===================================================================== */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.4.0';
 const STORAGE_KEY = 'padelFit.data';
 const ACTIVE_KEY = 'activeWorkout';
 const HOUR = 3600e3;
@@ -319,7 +319,12 @@ const WORKOUT_TEMPLATE = {
         { id: 'squat_jump', name: 'Squat jump', unit: null },
         { id: 'broad_jump', name: 'Broad jump', unit: null }
       ] }] },
-    { exercises: [{ id: 'skater_hop', name: 'Laterale skater hop', type: 'plyo', sets: 3, minReps: 4, maxReps: 4, unilateral: true, rest: 90, note: 'Per been, stabiele landing.' }] },
+    { exercises: [{ id: 'skater_hop', name: 'Laterale skater hop', type: 'plyo', sets: 3, minReps: 4, maxReps: 4, unilateral: true, rest: 90, note: 'Per been, stabiele landing.',
+      variants: [
+        { id: 'skater_hop', name: 'Skater hop', default: true },
+        { id: 'skater_step', name: 'Skater-stap (makkelijker)' },
+        { id: 'lateral_line_hop', name: 'Lijnsprong 2 benen (makkelijkst)', unilateral: false, minReps: 8, maxReps: 8 }
+      ] }] },
     { exercises: [{ id: 'deadlift', name: 'Deadlift', type: 'weighted', sets: 3, minReps: 6, maxReps: 8, rest: 120, increment: 5, unit: 'kg',
       variants: [
         { id: 'trap_bar_deadlift', name: 'Trap bar deadlift', default: true },
@@ -437,6 +442,28 @@ const INSTRUCTIONS = {
     ],
     cues: ['Knie boven je voet, niet naar binnen.', 'Romp licht voorover en armen meebewegen voor balans.', 'Begin met een kleine afstand en vergroot die pas als de landing stabiel blijft.'],
     mistakes: ['Doorstuiteren zonder stilstaande landing.', 'Knie die bij de landing naar binnen klapt.']
+  },
+  skater_step: {
+    focus: 'Makkelijkere versie van de skater hop: kleine zijwaartse sprong of stap, met nadruk op opvangen.',
+    steps: [
+      'Sta op één been, knie licht gebogen, heup iets naar achteren.',
+      'Maak een kleine zijwaartse sprong of stap naar het andere been.',
+      'Vang op en houd 2 seconden stil; je achterste voet mag licht achter je tikken voor balans.',
+      'Ga terug naar het andere been. Telling: 4 landingen per been.'
+    ],
+    cues: ['Begin met een kleine afstand en maak die pas groter als het stabiel voelt.', 'Lukt het makkelijk met een stille landing? Probeer dan de skater hop.'],
+    mistakes: ['Knie die bij het opvangen naar binnen klapt.', 'Romp te ver voorover.']
+  },
+  lateral_line_hop: {
+    focus: 'Makkelijkste opbouw naar de skater hop: zijwaarts springen op twee benen.',
+    steps: [
+      'Zoek een lijn op de vloer (of leg een stok neer) en ga ernaast staan, voeten heupbreed.',
+      'Knieën licht gebogen, gewicht op je voorvoeten.',
+      'Spring zijwaarts over de lijn en land zacht op beide voeten; sta 1 seconde stil.',
+      'Spring terug. Telling: 8 sprongen per set (4 per richting).'
+    ],
+    cues: ['Begin met kleine sprongen.', 'Knieën boven je tenen.', 'Eerst stabiel, dan pas sneller of verder.'],
+    mistakes: ['Landen met gestrekte benen.', 'Knieën die naar binnen klappen.']
   },
   trap_bar_deadlift: {
     focus: 'Kracht in benen, billen en rug; de trap bar is vriendelijk voor je onderrug.',
@@ -939,7 +966,7 @@ function getConfig(exerciseId, variantId) {
   const ex = EXERCISES[exerciseId];
   const v = ex.variants ? (ex.variants.find(x => x.id === variantId) || ex.variants.find(x => x.default) || ex.variants[0]) : null;
   const cfg = Object.assign({}, ex, { exerciseId: ex.id, targetId: v ? v.id : ex.id, variantName: v ? v.name : null });
-  if (v) ['type', 'increment', 'unit'].forEach(k => { if (v[k] !== undefined) cfg[k] = v[k]; });
+  if (v) ['type', 'increment', 'unit', 'unilateral', 'minReps', 'maxReps', 'sets'].forEach(k => { if (v[k] !== undefined) cfg[k] = v[k]; });
   return cfg;
 }
 function configForTarget(targetId) {
@@ -1105,7 +1132,10 @@ function commitActive(endTime) {
    7. AUDIO, FLITS, WAKE LOCK
    ===================================================================== */
 let audioCtx = null;
-function setAudioSession() { try { if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; } catch (e) {} }
+/* 'ambient' = mixt met Spotify/muziek (volgt wel de stil-schakelaar).
+   'playback' = altijd hoorbaar, maar iOS pauzeert dan andere audio. */
+function audioMode() { return state.meta.audioMode === 'playback' ? 'playback' : 'ambient'; }
+function setAudioSession() { try { if ('audioSession' in navigator) navigator.audioSession.type = audioMode(); } catch (e) {} }
 setAudioSession();
 function initAudio() {
   setAudioSession();
@@ -1437,7 +1467,9 @@ const VIEWS = {
         const reps = ex.minReps === ex.maxReps ? `${ex.maxReps}` : `${ex.minReps}–${ex.maxReps}`;
         const meta = `${ex.sets} × ${reps}${ex.unilateral ? ' per kant' : ''}${!block.superset && ex.rest ? ` · ${ex.rest} s rust` : ''}`;
         const bodies = ex.variants
-          ? ex.variants.map(v => `<h3 style="margin-top:12px">${esc(v.name)}</h3>${infoHtml(instructionFor(v.id, ex.id))}`).join('')
+          ? ex.variants.map(v => { const vc = getConfig(ex.id, v.id); const vr = vc.minReps === vc.maxReps ? vc.maxReps : vc.minReps + '–' + vc.maxReps;
+              const differs = vc.minReps !== ex.minReps || vc.maxReps !== ex.maxReps || !!vc.unilateral !== !!ex.unilateral;
+              return `<h3 style="margin-top:12px">${esc(v.name)}</h3>${differs ? `<div class="muted small">${vc.sets} × ${vr}${vc.unilateral ? ' per kant' : ' totaal'}</div>` : ''}${infoHtml(instructionFor(v.id, ex.id))}`; }).join('')
           : infoHtml(instructionFor(ex.id, ex.id));
         return `<details class="log" data-lib="${ex.id}"><summary>
           <div class="row"><b class="grow">${ex.label ? `<span class="muted">${esc(ex.label)}</span> ` : ''}${esc(ex.name)}</b>${ex.optional ? '<span class="tag opt">optioneel</span>' : ''}</div>
@@ -1478,6 +1510,17 @@ const VIEWS = {
           <button class="btn sm" data-action="padelAdd">+ Toevoegen</button>
           <button class="btn sm" data-action="padelCleanup">Ouder dan 7 d opruimen</button>
         </div>
+      </div>
+
+      <div class="card stack">
+        <h3>Geluid</h3>
+        <div class="variants" style="margin-top:0">
+          <button class="chip ${audioMode() === 'ambient' ? 'on' : ''}" data-action="audioMode" data-v="ambient">Mixen met muziek</button>
+          <button class="chip ${audioMode() === 'playback' ? 'on' : ''}" data-action="audioMode" data-v="playback">Altijd hoorbaar</button>
+        </div>
+        <p class="muted small" style="margin:0">${audioMode() === 'ambient'
+          ? 'Piepjes klinken over je Spotify heen. Staat je iPhone op stil, dan hoor je ze niet — het scherm flitst wel.'
+          : 'Piepjes klinken ook als je iPhone op stil staat, maar iOS pauzeert dan Spotify/muziek.'}</p>
       </div>
 
       <div class="card stack">
@@ -1762,6 +1805,7 @@ const ACTIONS = {
     if (!s.rirOn) s.rir = null;
     saveActive(); render();
   },
+  audioMode(d) { state.meta.audioMode = d.v; saveState(); setAudioSession(); render(); toast(d.v === 'ambient' ? 'Piepjes mixen nu met je muziek' : 'Piepjes altijd hoorbaar'); },
   info(d) { if (openInfo.has(d.t)) openInfo.delete(d.t); else openInfo.add(d.t); render(); },
   quality(d) { const s = getSet(d); if (!s) return; s.qualityOk = !s.qualityOk; saveActive(); render(); },
   addSet(d) {
